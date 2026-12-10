@@ -1,4 +1,4 @@
-export type TopicId = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "F1" | "F2" | "F3" | "P1" | "P2" | "P3" | "P4";
+export type TopicId = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "F1" | "F2" | "F3" | "P1" | "P2" | "P3" | "P4" | `N${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}`;
 export interface Source {
   id: string;
   filename: string;
@@ -166,7 +166,7 @@ export interface Question {
   highlightIds?: string[];
   notebookChapterId?: string;
   figureIds?: string[];
-  exhibit?: { columns: string[]; rows: string[][]; code?: string } | null;
+  exhibit?: { columns: string[]; rows: string[][]; code?: string; chart?: ChartSpec } | null;
 }
 export interface ExamBlueprint {
   id: string;

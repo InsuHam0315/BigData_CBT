@@ -41,6 +41,7 @@ jobs:
             sleep 1
           done
           npm run test:quiz-navigation
+          node scripts/late-notion-browser-check.mjs
           npm run test:browser
           npm run test:final-browser
           npm run test:handout-browser

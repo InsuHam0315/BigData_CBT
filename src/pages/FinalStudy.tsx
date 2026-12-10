@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowRight, BookOpen, Check, Timer } from 'lucide-react';
-import { finalLessons, finalTopics, finalBlueprints, finalQuestions,courseLessonDocument } from '../content';
+import { finalLessons, finalTopics, finalBlueprints, finalQuestions,courseLessonDocument,lateNotionUnits } from '../content';
 import { useStudy } from '../context';
 import { newDraft, roundQuestions } from '../engine';
 import { readLesson, updateProfile } from '../storage';
@@ -82,9 +82,12 @@ function FinalChapterCards() {
 
 export function LessonEntry() {
   const location=useLocation();
-  const document=courseLessonDocument[location.pathname.split('/').at(-1)??''];
-  if(document)return <Navigate replace to={`/notebook/${document}`}/>;
+  const lastSegment=location.pathname.split('/').at(-1)??'';
   const params = new URLSearchParams(location.search);
+  const notionUnit=lateNotionUnits.find(unit=>unit.id===lastSegment||unit.topic===params.get('topic'));
+  if(notionUnit)return <Navigate replace to={`/cbt/late-notion?unit=${notionUnit.id}`}/>;
+  const document=courseLessonDocument[lastSegment];
+  if(document)return <Navigate replace to={`/notebook/${document}`}/>;
   const finalChapter = /^\/lessons\/chapter\/F[123]$/.test(location.pathname);
   const legacy = !finalChapter && (/^\/lessons\/(?:chapter\/)?[A-H](?:\d+)?$/.test(location.pathname) || params.has('archive') || params.has('topic') && !finalTopics.some(t=>t.id===params.get('topic')));
   return legacy?<><div className="notice archive-notice">이전 자료 보관함 · 이전 설명 형식입니다. 최신 전체 필기와 함께 읽으세요. <Link to="/lessons">전체 PDF 핵심노트 →</Link></div><Classroom/></>:<FinalNotes/>;

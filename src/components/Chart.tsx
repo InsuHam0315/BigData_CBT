@@ -11,7 +11,7 @@ export function DataChart({
   rows = data.rows,
   percent = false,
 }: {
-  data: CaseStudy;
+  data: Pick<CaseStudy, "rows" | "chart">;
   rows?: Row[];
   percent?: boolean;
 }) {

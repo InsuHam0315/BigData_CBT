@@ -1,8 +1,11 @@
+import { isLateNotionQuestion } from './content/late-notion';
+
 export type AssessmentSection = 'cbt' | 'mock';
 
 /** A round belongs to its source, regardless of the mode used in an older URL. */
 export function roundSection(roundId: string): AssessmentSection | null {
   if (/^final-[1-5]$/.test(roundId)) return 'cbt';
+  if (/^late-notion(?:-[1-3])?$/.test(roundId)) return 'cbt';
   if (/^course-[1-5]$/.test(roundId)) return 'mock';
   return null;
 }
@@ -19,6 +22,7 @@ export function assessmentEntryPath(section: AssessmentSection, roundId?: string
 
 export function questionSection(ids: string[]): AssessmentSection | null {
   if (ids.length && ids.every(id => /^F(?:26R)?\d{2}Q\d{2}$/.test(id))) return 'cbt';
+  if (ids.length && ids.every(isLateNotionQuestion)) return 'cbt';
   if (ids.length && ids.every(id => /^C26(?:V2)?R\d{2}Q\d{2}$/.test(id))) return 'mock';
   return null;
 }

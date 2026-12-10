@@ -1,0 +1,61 @@
+.late-notion-note-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.late-notion-note-links li {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.late-notion-note-links a {
+  font-weight: 700;
+}
+
+.late-notion-note-links p {
+  color: var(--muted);
+  margin: 6px 0 0;
+}
+
+.late-notion-note,
+.late-notion-catalog {
+  margin-top: 20px;
+}
+
+.late-notion-figures {
+  margin: 24px 0;
+}
+
+.late-notion-figure-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 14px;
+}
+
+.late-notion-figure-grid figure {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.late-notion-figure-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  background: white;
+}
+
+.late-notion-figure-grid figcaption {
+  padding-top: 12px;
+}
+
+.late-notion-figure-grid p {
+  color: var(--muted);
+  margin: 6px 0 0;
+}

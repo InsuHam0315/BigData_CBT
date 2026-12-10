@@ -15,6 +15,7 @@ import {
   allBlueprints as blueprints,
   isFinalQuestion,
   isCourseQuestion,
+  isLateNotionQuestion,
   allCases as cases,
   lessonMap,
   questionMap,
@@ -32,7 +33,7 @@ import { Materials, Sources } from "../components/Materials";
 import {SourceFigure} from '../components/SourceFigure';
 import {TeacherBadge} from '../components/ChapterSummary';
 import {QuestionExhibit} from '../components/QuestionExhibit';
-const isCompactQuestion=(id:string)=>isFinalQuestion(id)||isCourseQuestion(id);
+const isCompactQuestion=(id:string)=>isFinalQuestion(id)||isCourseQuestion(id)||isLateNotionQuestion(id);
 export function answerText(q: Question, value: string | undefined) {
   return !value?.trim()
     ? "미응답"
@@ -62,7 +63,7 @@ export function Explanation({ q, answer, result }: { q: Question; answer?: strin
           <li key={i}>{s}</li>
         ))}
       </ol>}
-      {q.choices && !isFinalQuestion(q.id) && (
+      {q.choices && !isFinalQuestion(q.id) && !isLateNotionQuestion(q.id) && (
         <details>
           <summary>선지별 이유</summary>
           <ul>
@@ -84,7 +85,7 @@ export function Explanation({ q, answer, result }: { q: Question; answer?: strin
           </ul>
         </>
       )}
-      <p className="mistake-note">흔한 오류: {q.commonError}</p>
+      {q.commonError && <p className="mistake-note">흔한 오류: {q.commonError}</p>}
       <Link className="button" to={q.documentId?`/notebook/${q.documentId}?chapter=${q.notebookChapterId}`:`/lessons/${q.lessonId}`}>
         연결 강의 · {lessonMap[q.lessonId].title}
         <ArrowRight size={14} />
@@ -414,6 +415,7 @@ export function Results() {
   const stats = topicStats([a]);
   const round = blueprints.find(b => b.questionIds?.length === a.questionIds.length && a.questionIds.every(id => b.questionIds!.includes(id))) ?? blueprints.find(b => a.title.startsWith(b.title));
   const section = questionSection(a.questionIds) ?? (a.mode === "exam" ? "mock" : "cbt");
+  const lateNotion = a.questionIds.length > 0 && a.questionIds.every(isLateNotionQuestion);
   return (
     <>
       <Heading
@@ -450,8 +452,8 @@ export function Results() {
         <Link className="button" to="/records">
           내 기록
         </Link>
-        <Link className="button primary" to={`/${section}`}>
-          {section === "cbt" ? "1~3장 CBT 회차 선택" : "필기본 4개 모의고사 회차 선택"}
+        <Link className="button primary" to={lateNotion ? "/cbt/late-notion" : `/${section}`}>
+          {lateNotion ? "11월 이후 노션 CBT 회차 선택" : section === "cbt" ? "1~3장 CBT 회차 선택" : "필기본 4개 모의고사 회차 선택"}
         </Link>
         {round && <Link className="button" to={roundStartPath(round.id, section)}>같은 회차 다시 풀기</Link>}
       </div>
