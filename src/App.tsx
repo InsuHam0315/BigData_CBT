@@ -1,4 +1,5 @@
 import { AssessmentEntry } from "./pages/AssessmentEntry";
+import { LateNotionHandouts } from "./pages/LateNotionHandouts";
 import { Heading, BookmarkButton } from "./components/UI";
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
@@ -237,6 +238,7 @@ function Shell() {
             <Route path="/archive/review" element={<Review />} />
             <Route path="/guide" element={<CourseGuide />} />
             <Route path="/archive/final-guide" element={<FinalGuide />} />
+            <Route path="/handouts/late-notion/:unitId?" element={<LateNotionHandouts key={location.pathname} />} />
             <Route path="/handouts/:documentId?" element={<Handouts key={location.pathname} />} />
             <Route path="/notebook/:documentId?" element={<Suspense fallback={<p role="status">필기노트를 불러오는 중…</p>}><Notebook key={location.pathname}/></Suspense>} />
             <Route path="/figures/:figureId?" element={<Suspense fallback={<p role="status">원본 그림을 불러오는 중…</p>}><Figures key={location.pathname}/></Suspense>} />

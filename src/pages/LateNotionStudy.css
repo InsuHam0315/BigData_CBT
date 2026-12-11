@@ -26,6 +26,21 @@
   margin-top: 20px;
 }
 
+.late-notion-source-list {
+  padding-left: 1.3em;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.late-notion-example {
+  margin: 26px 0;
+}
+
+.late-notion-example .table-scroll th,
+.late-notion-example .table-scroll td {
+  white-space: normal;
+}
+
 .late-notion-figures {
   margin: 24px 0;
 }

@@ -1,40 +1,14 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { Heading, BookmarkButton } from "../components/UI";
-import { ChapterSummary } from "../components/ChapterSummary";
-import { SourceLine } from "../components/Materials";
+import { Heading } from "../components/UI";
 import { lateNotionBlueprints, lateNotionSources, lateNotionUnits } from "../content";
 import { useStudy } from "../context";
 import { newDraft, roundQuestions, shuffle } from "../engine";
-import { readLesson, updateProfile } from "../storage";
-import "./LateNotionStudy.css";
+import { updateProfile } from "../storage";
+import { lateNotionHandoutsPath } from "./LateNotionHandouts";
 
 const root = "/cbt/late-notion";
-
-const titanicFigures = [
-  ["titanic-histograms", "특성별 히스토그램", "가로축이 서로 다릅니다. 운임(Fare)의 왼쪽 막대가 높고 오른쪽에 꼬리가 이어지는 형태를 확인하세요.", 5],
-  ["titanic-boxplots", "특성별 박스플롯", "Age와 Fare의 중앙값·사분위 범위와 수염 밖 점을 찾으세요. 같은 세로축 때문에 범위가 작은 열은 아래쪽에 눌려 보입니다.", 6],
-  ["titanic-means", "열별 평균", "Survived처럼 0/1인 열의 평균은 1의 비율입니다. PassengerId는 식별자이므로 평균의 크기를 특성의 중요도로 해석하지 않습니다.", 6],
-  ["titanic-standard-deviations", "열별 표준편차", "Age와 Fare의 단위가 다릅니다. 한 막대가 더 높아도 단위가 다른 열의 상대적 변동을 바로 비교할 수는 없습니다.", 7],
-] as const;
-
-function TitanicFigures() {
-  return <section className="late-notion-figures">
-    <h2>타이타닉 원본 차트</h2>
-    <div className="late-notion-figure-grid">
-      {titanicFigures.map(([asset, title, guide, page]) => {
-        const url = `${import.meta.env.BASE_URL}figures/late-notion/${asset}.png`;
-        return <figure key={asset}>
-          <a href={url} target="_blank" rel="noreferrer" aria-label={`${title} 원본 확대`}>
-            <img src={url} alt={title} loading="lazy"/>
-          </a>
-          <figcaption><strong>{title} · PDF p{page}</strong><p>{guide}</p></figcaption>
-        </figure>;
-      })}
-    </div>
-  </section>;
-}
 
 export function LateNotionStudy() {
   const { roundId } = useParams();
@@ -64,30 +38,7 @@ export function LateNotionStudy() {
     }
   }
 
-  if (unit && !round) {
-    const done = profile.progress.some(entry => entry.lessonId === unit.id && entry.completed);
-    return <>
-      <Link className="back-link" to={root}>← 11월 이후 노션 CBT</Link>
-      <Heading eyebrow="핵심 필기" title={unit.title} description={unit.summary}/>
-      <div className="actions">
-        <BookmarkButton targetId={unit.id} kind="lesson"/>
-        <button type="button" onClick={() => void run(readLesson(session.userId, unit.id, !done))}>
-          {done ? "읽기 완료 해제" : "읽기 완료"}
-        </button>
-      </div>
-      <article className="panel late-notion-note">
-        {unit.notes.map((note, index) => <section key={note.title}>
-          <ChapterSummary title={note.title} items={note.points.map(([term, meaning]) => ({ term, meaning }))}/>
-          <SourceLine source={note.ref}/>
-          {unit.id === "NT5" && index === 0 && <TitanicFigures/>}
-        </section>)}
-        <div className="actions">
-          <Link className="button primary" to={root}>종합 회차 풀기 <ArrowRight size={16}/></Link>
-          {profile.draft && <Link className="button" to="/quiz">이어서 풀기</Link>}
-        </div>
-      </article>
-    </>;
-  }
+  if (unit && !round) return <Navigate replace to={`${lateNotionHandoutsPath}/${unit.id}`}/>;
 
   return <>
     <Link className="back-link" to={round ? root : "/cbt"}>{round ? "← 11월 이후 노션 CBT" : "← 1~3장 CBT"}</Link>
@@ -121,7 +72,7 @@ export function LateNotionStudy() {
         <p>11월 1일 이후 수정된 노션 자료 7개와 Spark 보충 PDF 2개를 반영했습니다.</p>
         <ul className="late-notion-note-links">
           {lateNotionUnits.map(item => <li key={item.id}>
-            <Link to={`${root}?unit=${item.id}`}>{item.title}</Link>
+            <Link to={`${lateNotionHandoutsPath}/${item.id}`}>{item.title}</Link>
             <p>{item.summary}</p>
           </li>)}
         </ul>

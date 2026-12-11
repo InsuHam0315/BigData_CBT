@@ -14,6 +14,23 @@ try {
     const overflow = async () => assert.ok(await page.evaluate(() =>
       document.documentElement.scrollWidth - document.documentElement.clientWidth <= 1));
 
+    await page.goto(base + "#/handouts");
+    await page.getByRole("link", { name: "강의자료 보기", exact: true }).click();
+    await page.getByRole("heading", { name: "11월 이후 노션 강의자료", exact: true }).waitFor();
+    const units = await page.locator("main .handout-grid a").evaluateAll(links => links.map(link => link.getAttribute("href")));
+    assert.equal(units.length, 8);
+    assert.equal(await page.locator(".late-notion-source-list li").count(), 9);
+    await overflow();
+    for (const path of units) {
+      await page.goto(base + path);
+      await page.getByRole("heading", { name: "Summary · 핵심 필기" }).waitFor();
+      assert.ok(await page.locator(".late-notion-example table tbody tr").count() >= 2);
+      assert.equal(await page.getByRole("link", { name: "종합 CBT 풀기" }).getAttribute("href"), "#/cbt/late-notion");
+      await overflow();
+    }
+    await page.goto(base + "#/cbt/late-notion?unit=NT5");
+    await page.waitForURL("**/#/handouts/late-notion/NT5");
+
     await page.goto(base + "#/cbt");
     await page.getByRole("main").getByRole("link", { name: /11월 이후 노션 CBT/ }).click();
     await page.getByRole("main").getByRole("heading", { name: "11월 이후 노션 CBT", exact: true }).waitFor();
@@ -34,6 +51,7 @@ try {
     assert.match(await page.locator(".explanation .sources").innerText(), /타이타닉.*p2, 10/);
     await page.getByRole("link", { name: /연결 강의.*타이타닉/ }).click();
     await page.getByRole("heading", { name: /타이타닉 EDA와 생존 예측/ }).waitFor();
+    assert.match(page.url(), /#\/handouts\/late-notion\/NT5$/);
     const sourceCharts = page.locator(".late-notion-figures img");
     assert.equal(await sourceCharts.count(), 4);
     for (const chart of await sourceCharts.all()) {

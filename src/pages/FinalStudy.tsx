@@ -10,6 +10,7 @@ import { Code, SourceLine } from '../components/Materials';
 import { Classroom } from './Classroom';
 import { AssessmentScope } from '../components/AssessmentScope';
 import { HandoutHomeLink, RelatedHandouts } from './Handouts';
+import { lateNotionHandoutsPath } from './LateNotionHandouts';
 import { ChapterSummary } from '../components/ChapterSummary';
 import chapterSummaries from '../content/final/chapter-summaries.json';
 
@@ -85,7 +86,7 @@ export function LessonEntry() {
   const lastSegment=location.pathname.split('/').at(-1)??'';
   const params = new URLSearchParams(location.search);
   const notionUnit=lateNotionUnits.find(unit=>unit.id===lastSegment||unit.topic===params.get('topic'));
-  if(notionUnit)return <Navigate replace to={`/cbt/late-notion?unit=${notionUnit.id}`}/>;
+  if(notionUnit)return <Navigate replace to={`${lateNotionHandoutsPath}/${notionUnit.id}`}/>;
   const document=courseLessonDocument[lastSegment];
   if(document)return <Navigate replace to={`/notebook/${document}`}/>;
   const finalChapter = /^\/lessons\/chapter\/F[123]$/.test(location.pathname);
