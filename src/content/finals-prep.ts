@@ -2,8 +2,10 @@ import type { CaseStudy, ExamBlueprint, Lesson, Question, Source, Topic } from "
 import { week03Lessons, week03Summary } from "./web-week03";
 import { week04Notes, week04Summary } from "./web-week04";
 import { week05Notes, week05Summary } from "./web-week05";
+import { week06Notes, week06Summary } from "./web-week06";
 import { week04Practice, week04Mock, type FinalsItem } from "./finals-week04-items";
 import { week05Practice, week05Mock } from "./finals-week05-items";
+import { week06Practice, week06Mock } from "./finals-week06-items";
 
 export const finalsPrepPath = "/finals";
 export const finalsWeek03Id = "W03";
@@ -12,6 +14,8 @@ export const finalsWeek04Id = "W04";
 export const finalsWeek04Topic = "W4";
 export const finalsWeek05Id = "W05";
 export const finalsWeek05Topic = "W5";
+export const finalsWeek06Id = "W06";
+export const finalsWeek06Topic = "W6";
 
 type Item = FinalsItem;
 const practice: Item[] = [
@@ -42,6 +46,8 @@ const units = [
     pdfPages:15, refs:[2,3,4,5,6,7], notes:week04Notes, summary:week04Summary, practice:week04Practice, mock:week04Mock},
   {id:finalsWeek05Id, topic:finalsWeek05Topic, title:"5주차 · Hadoop Streaming WordCount", subtitle:"키별 집계, 분산 실행, 입력 규모별 시간",
     pdfPages:10, refs:[2,3,4,5,6,7,8,9], notes:week05Notes, summary:week05Summary, practice:week05Practice, mock:week05Mock},
+  {id:finalsWeek06Id, topic:finalsWeek06Topic, title:"6주차 · 맵리듀스 프로그래밍", subtitle:"셔플, Combiner, Partitioner, 대표 패턴, 카운터",
+    pdfPages:14, refs:[2,3,4,5,6,7,8,9,10,11,12], notes:week06Notes, summary:week06Summary, practice:week06Practice, mock:week06Mock},
 ] as const;
 export const finalsPrepTopics: Topic[] = units.map(unit => ({id:unit.topic,title:unit.title,subtitle:unit.subtitle}));
 export const finalsPrepSources: Source[] = units.map(unit => ({
@@ -49,7 +55,7 @@ export const finalsPrepSources: Source[] = units.map(unit => ({
 }));
 
 export function isFinalsPrepQuestion(id: string) {
-  return /^W0[345][PM]0[1-8]$/.test(id);
+  return /^W0[3-6][PM]0[1-8]$/.test(id);
 }
 
 export const finalsPrepRounds = [
@@ -59,6 +65,8 @@ export const finalsPrepRounds = [
   {id:"weeks03-04-mock", title:"3·4주차 종합 모의고사", mode:"exam", unitCount:2},
   {id:"weeks03-05-practice", title:"3~5주차 종합 CBT", mode:"practice", unitCount:3},
   {id:"weeks03-05-mock", title:"3~5주차 종합 모의고사", mode:"exam", unitCount:3},
+  {id:"weeks03-06-practice", title:"3~6주차 종합 CBT", mode:"practice", unitCount:4},
+  {id:"weeks03-06-mock", title:"3~6주차 종합 모의고사", mode:"exam", unitCount:4},
 ] as const;
 
 const optionIds = ["A", "B", "C", "D"];

@@ -6,9 +6,12 @@ import { finalsPrepBlueprints, finalsPrepPath, finalsPrepRounds } from "../conte
 import { webWeek03Path } from "../content/web-week03";
 import { webWeek04Path } from "../content/web-week04";
 import { webWeek05Path } from "../content/web-week05";
+import { webWeek06Path } from "../content/web-week06";
 import { useStudy } from "../context";
 import { newDraft, roundQuestions, shuffle } from "../engine";
 import { updateProfile } from "../storage";
+
+const handoutPaths = [webWeek03Path, webWeek04Path, webWeek05Path, webWeek06Path];
 
 export function FinalsPrep() {
   const { roundId } = useParams();
@@ -53,9 +56,9 @@ export function FinalsPrep() {
         <button className="primary" disabled={starting} onClick={() => void start()}>
           {starting ? "준비 중…" : round.mode === "exam" ? "모의고사 시작" : "연습 시작"} <ArrowRight size={16}/>
         </button>
-        <Link className="button" to={webWeek03Path}>3주차 핵심 필기</Link>
-        {round.unitCount > 1 && <Link className="button" to={webWeek04Path}>4주차 핵심 필기</Link>}
-        {round.unitCount > 2 && <Link className="button" to={webWeek05Path}>5주차 핵심 필기</Link>}
+        {handoutPaths.slice(0, round.unitCount).map((path, index) =>
+          <Link className="button" key={path} to={path}>{index + 3}주차 핵심 필기</Link>
+        )}
       </div>
     </section>
   </>;
@@ -68,7 +71,7 @@ export function FinalsPrep() {
   return <>
     <Heading eyebrow="기말고사 대비" title="기말고사 학습실"
       description="강의자료의 핵심 필기와 Summary를 읽고, CBT와 모의고사를 푼 뒤 오답노트에서 복습하세요."/>
-    <div className="notice">현재 반영 범위는 3~5주차 웹 교안입니다. 모든 문제는 4지선다이며, 기말고사 전체 범위는 아직 확인되지 않았습니다.</div>
+    <div className="notice">3~6주차 웹 교안을 바탕으로 작성한 4지선다 예상문제입니다.</div>
     <section className="panel handouts-announcement">
       <div><h2>3주차 · 넷플릭스와 타이타닉 EDA</h2><p>핵심 필기, 집계표, 차트, Summary</p></div>
       <Link className="button primary" to={webWeek03Path}><BookOpen size={16}/>3주차 강의자료·필기 열기</Link>
@@ -81,12 +84,16 @@ export function FinalsPrep() {
       <div><h2>5주차 · Hadoop Streaming WordCount</h2><p>Mapper·Shuffle·Reducer 흐름, 로컬·분산 비교, 실행 시간, Summary</p></div>
       <Link className="button primary" to={webWeek05Path}><BookOpen size={16}/>5주차 강의자료·필기 열기</Link>
     </section>
+    <section className="panel handouts-announcement">
+      <div><h2>6주차 · 맵리듀스 프로그래밍</h2><p>실행 흐름, Combiner·Partitioner, 대표 패턴, 카운터, Summary</p></div>
+      <Link className="button primary" to={webWeek06Path}><BookOpen size={16}/>6주차 강의자료·필기 열기</Link>
+    </section>
     <section>
-      <h2>3~5주차 종합 회차</h2>
+      <h2>3~6주차 종합 회차</h2>
       <div className="final-round-grid">
-        {finalsPrepRounds.filter(item => item.unitCount === 3).map(item => <article className="panel" key={item.id}>
+        {finalsPrepBlueprints.filter(item => item.caseIds.length === handoutPaths.length).map(item => <article className="panel" key={item.id}>
           <h3>{item.title}</h3>
-          <p>24문항 · {item.mode === "practice" ? "시간 제한 없음" : "36분"}</p>
+          <p>{item.defaultCount}문항 · {item.id.endsWith("-practice") ? "시간 제한 없음" : item.defaultMinutes + "분"}</p>
           <Link className="button" to={`${finalsPrepPath}/${item.id}`}>회차 선택 <ArrowRight size={16}/></Link>
         </article>)}
       </div>
@@ -96,6 +103,8 @@ export function FinalsPrep() {
       <Link className="button" to={`${finalsPrepPath}/week03-mock`}>3주차 미니 모의고사</Link>
       <Link className="button" to={`${finalsPrepPath}/weeks03-04-practice`}>3·4주차 종합 CBT</Link>
       <Link className="button" to={`${finalsPrepPath}/weeks03-04-mock`}>3·4주차 종합 모의고사</Link>
+      <Link className="button" to={finalsPrepPath + "/weeks03-05-practice"}>3~5주차 종합 CBT</Link>
+      <Link className="button" to={finalsPrepPath + "/weeks03-05-mock"}>3~5주차 종합 모의고사</Link>
     </div>
     <div className="actions"><Link className="button" to="/wrong">오답노트</Link><Link className="button" to="/records">학습기록</Link></div>
   </>;

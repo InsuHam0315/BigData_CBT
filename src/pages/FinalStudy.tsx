@@ -11,10 +11,11 @@ import { Classroom } from './Classroom';
 import { AssessmentScope } from '../components/AssessmentScope';
 import { HandoutHomeLink, RelatedHandouts } from './Handouts';
 import { lateNotionHandoutsPath } from './LateNotionHandouts';
-import { finalsWeek03Id, finalsWeek03Topic, finalsWeek04Id, finalsWeek04Topic, finalsWeek05Id, finalsWeek05Topic } from '../content/finals-prep';
+import { finalsWeek03Id, finalsWeek03Topic, finalsWeek04Id, finalsWeek04Topic, finalsWeek05Id, finalsWeek05Topic, finalsWeek06Id, finalsWeek06Topic } from '../content/finals-prep';
 import { webWeek03Path } from '../content/web-week03';
 import { webWeek04Path } from '../content/web-week04';
 import { webWeek05Path } from '../content/web-week05';
+import { webWeek06Path } from '../content/web-week06';
 import { ChapterSummary } from '../components/ChapterSummary';
 import chapterSummaries from '../content/final/chapter-summaries.json';
 
@@ -92,6 +93,7 @@ export function LessonEntry() {
   if(lastSegment===finalsWeek03Id||params.get('topic')===finalsWeek03Topic)return <Navigate replace to={webWeek03Path}/>;
   if(lastSegment===finalsWeek04Id||params.get('topic')===finalsWeek04Topic)return <Navigate replace to={webWeek04Path}/>;
   if(lastSegment===finalsWeek05Id||params.get('topic')===finalsWeek05Topic)return <Navigate replace to={webWeek05Path}/>;
+  if(lastSegment===finalsWeek06Id||params.get('topic')===finalsWeek06Topic)return <Navigate replace to={webWeek06Path}/>;
   const notionUnit=lateNotionUnits.find(unit=>unit.id===lastSegment||unit.topic===params.get('topic'));
   if(notionUnit)return <Navigate replace to={`${lateNotionHandoutsPath}/${notionUnit.id}`}/>;
   const document=courseLessonDocument[lastSegment];

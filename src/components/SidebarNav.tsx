@@ -8,6 +8,7 @@ import handouts from "../content/handouts.json";
 import { webWeek03Path } from "../content/web-week03";
 import { webWeek04Path } from "../content/web-week04";
 import { webWeek05Path } from "../content/web-week05";
+import { webWeek06Path } from "../content/web-week06";
 import { finalsPrepPath } from "../content/finals-prep";
 import figures from '../content/source-figures.json';
 
@@ -33,7 +34,7 @@ export function SidebarNav() {
     { id: "lessons", label: "보충 강의 · 19쪽", path: "/lessons", Icon: BookOpen, items: [{label: "19쪽 보충 강의 전체", to: "/lessons"}, ...finalLessons.map(l=>({label:l.title,to:`/lessons/${l.id}`,completed:profile.progress.some(p=>p.lessonId===l.id&&p.completed)}))] },
     { id: "notebook", label: "필기용 핵심노트", path: "/notebook", Icon: BookOpen, items: [{label: "PDF 전체 필기", to: "/notebook"}, ...handouts.map(d=>({label:`${d.number}. ${d.title}`,to:`/notebook/${d.id}`})), {label:"모든 장 Summary",to:"/notebook?view=summary"}] },
     { id: "figures", label: "원본 차트 읽기", path: "/figures", Icon: ChartNoAxesCombined, items: [{label:"원본 차트·그림 25개",to:"/figures"},...figures.map(f=>({label:f.title,to:`/figures/${f.id}`}))] },
-    { id: "handouts", label: "수업 필기자료", path: "/handouts", Icon: FileText, items: [{label: "수업 필기자료실", to: "/handouts"}, {label: "3주차 웹 교안", to: webWeek03Path}, {label: "4주차 웹 교안", to: webWeek04Path}, {label: "5주차 웹 교안", to: webWeek05Path}, {label: "11월 이후 노션 강의자료", to: "/handouts/late-notion"}, ...handouts.map(d=>({label:`${d.number}. ${d.title} · ${d.pages}쪽`,to:`/handouts/${d.id}`}))] },
+    { id: "handouts", label: "수업 필기자료", path: "/handouts", Icon: FileText, items: [{label: "수업 필기자료실", to: "/handouts"}, {label: "3주차 웹 교안", to: webWeek03Path}, {label: "4주차 웹 교안", to: webWeek04Path}, {label: "5주차 웹 교안", to: webWeek05Path}, {label: "6주차 웹 교안", to: webWeek06Path}, {label: "11월 이후 노션 강의자료", to: "/handouts/late-notion"}, ...handouts.map(d=>({label:`${d.number}. ${d.title} · ${d.pages}쪽`,to:`/handouts/${d.id}`}))] },
     { id: "cbt", label: "CBT", path: "/cbt", Icon: FlaskConical, items: [{label: "11월 이후 노션 CBT", to: "/cbt/late-notion"}, {label: "1~3장 CBT 1~5회차", to: "/cbt"}, ...finalBlueprints.map((b,i)=>({label:`CBT ${i+1}회차`,to:`/cbt/${b.id}`}))] },
     { id: "mock", label: "모의고사 · 필기본 4개", path: "/mock", Icon: Timer, items: [{label: "모의고사 1~5회차", to: "/mock"}, ...courseBlueprints.map(b=>({label:b.title,to:`/mock/${b.id}`}))] },
     { id: "wrong", label: "오답노트", path: "/wrong", Icon: ClipboardList, items: [{label: "복습할 오답", to: "/wrong"}, {label: "모든 오답", to: "/wrong?view=all"}, {label: "해결한 오답", to: "/wrong?view=resolved"}, {label: "반복해서 틀린 문제", to: "/wrong?view=repeat"}, {label: "오답 다시 풀기", to: "/practice?wrong=1"}] },

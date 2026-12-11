@@ -8,7 +8,7 @@ export function roundSection(roundId: string): AssessmentSection | null {
   if (/^final-[1-5]$/.test(roundId)) return 'cbt';
   if (/^late-notion(?:-[1-3])?$/.test(roundId)) return 'cbt';
   if (/^course-[1-5]$/.test(roundId)) return 'mock';
-  if (/^(?:week03|weeks03-0[45])-(?:practice|mock)$/.test(roundId)) return 'finals';
+  if (/^(?:week03|weeks03-0[4-6])-(?:practice|mock)$/.test(roundId)) return 'finals';
   return null;
 }
 

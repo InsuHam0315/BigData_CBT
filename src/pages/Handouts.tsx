@@ -8,8 +8,10 @@ import { LateNotionHandoutLink } from './LateNotionHandouts';
 import { WebWeek03Link } from './WebWeek03';
 import { WebWeek04Link } from './WebWeek04';
 import { WebWeek05Link } from './WebWeek05';
+import { WebWeek06Link } from './WebWeek06';
 import { finalsPrepPath } from '../content/finals-prep';
 import { webWeek05Path } from '../content/web-week05';
+import { webWeek06Path } from '../content/web-week06';
 
 export const handoutUrl = (asset: string) => `${import.meta.env.BASE_URL}materials/${asset}`;
 const size = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -34,6 +36,7 @@ export function Handouts() {
     <WebWeek03Link/>
     <WebWeek04Link/>
     <WebWeek05Link/>
+    <WebWeek06Link/>
     <LateNotionHandoutLink/>
     <h2>형광펜 표시 수업 필기본</h2>
     <div className="scope-facts"><span>PDF 4개</span><span>전체 169쪽</span><span>원본 보기·다운로드</span><span>필기 있는 쪽 바로가기</span></div>
@@ -50,6 +53,7 @@ export function Handouts() {
     <nav className="actions" aria-label="기말고사 자료 바로가기">
       <Link className="button" to={finalsPrepPath}><BookOpen size={16}/>기말고사 학습실</Link>
       <Link className="button" to={webWeek05Path}><FileText size={16}/>5주차 웹 교안</Link>
+      <Link className="button" to={webWeek06Path}><FileText size={16}/>6주차 웹 교안</Link>
     </nav>
     <Heading eyebrow={`HANDOUT ${document.number} · 원본 필기 PDF`} title={document.title} description={document.description}/>
     <p className="muted handout-filename">{document.filename} · {document.pages}쪽 · {size(document.bytes)}</p>

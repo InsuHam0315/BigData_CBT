@@ -85,6 +85,38 @@ try {
     await page.getByRole("button",{name:"모의고사 시작",exact:true}).click();
     await page.getByText("W03M01",{exact:true}).waitFor();
     assert.match(await page.locator(".quiz-header .timer").innerText(),/3[56]:\d\d/);
+    await page.goto(base + "#/handouts/environment?page=2");
+    await page.getByRole("navigation",{name:"기말고사 자료 바로가기"}).getByRole("link",{name:"6주차 웹 교안",exact:true}).click();
+    await page.getByRole("heading",{name:"맵리듀스 프로그래밍",exact:true}).waitFor();
+    await page.getByRole("heading",{name:"Summary · 핵심 필기"}).waitFor();
+    assert.equal(await figures.count(),4);
+    for (const figure of await figures.all()) {
+      await figure.scrollIntoViewIfNeeded();
+      assert(await figure.evaluate(async element => { await element.decode(); return element.naturalWidth > 900; }));
+    }
+    await page.getByRole("link",{name:"3~6주차 종합 CBT 풀기",exact:true}).click();
+    await page.getByRole("heading",{name:/4지선다 32문항/}).waitFor();
+    await page.getByRole("button",{name:"연습 시작",exact:true}).click();
+    for (const week of ["03", "04", "05", "06"]) {
+      await page.getByText("W" + week + "P01",{exact:true}).waitFor();
+      assert.equal(await page.locator(".choices input").count(),4);
+      if (week !== "06") await page.getByRole("button",{name:"다음",exact:true}).click();
+    }
+    await page.locator('.choices input[value="B"]').click();
+    await page.getByRole("button",{name:"답안 확인",exact:true}).click();
+    await page.locator(".choice-correct").waitFor();
+    await page.getByRole("link",{name:/연결 강의.*맵리듀스/}).click();
+    await page.waitForURL("**/#/handouts/web-week-06");
+    await page.goto(base + "#/finals");
+    await page.getByRole("link",{name:"6주차 강의자료·필기 열기",exact:true}).waitFor();
+    await page.getByRole("article").filter({hasText:"3~6주차 종합 모의고사"}).getByRole("link",{name:"회차 선택"}).click();
+    await page.getByRole("heading",{name:/4지선다 32문항.*48분/}).waitFor();
+    await page.getByRole("button",{name:"모의고사 시작",exact:true}).click();
+    for (const week of ["03", "04", "05", "06"]) {
+      await page.getByText("W" + week + "M01",{exact:true}).waitFor();
+      if (week !== "06") await page.getByRole("button",{name:"다음",exact:true}).click();
+    }
+    assert.match(await page.locator(".quiz-header .timer").innerText(),/4[78]:\d\d/);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth<=1));
     assert.deepEqual(errors,[]);
     await context.close();
