@@ -16,7 +16,8 @@ try {
 
     await page.goto(base + "#/handouts");
     await page.getByRole("link", { name: "강의자료 보기", exact: true }).click();
-    await page.getByRole("heading", { name: "11월 이후 노션 강의자료", exact: true }).waitFor();
+    await page.waitForURL("**/#/handouts/late-notion");
+    await page.getByRole("heading", { name: "11월 이후 노션 강의자료", level: 1, exact: true }).waitFor();
     const units = await page.locator("main .handout-grid a").evaluateAll(links => links.map(link => link.getAttribute("href")));
     assert.equal(units.length, 8);
     assert.equal(await page.locator(".late-notion-source-list li").count(), 9);
