@@ -7,6 +7,7 @@ import { Heading } from '../components/UI';
 import { LateNotionHandoutLink } from './LateNotionHandouts';
 import { WebWeek03Link } from './WebWeek03';
 import { WebWeek04Link } from './WebWeek04';
+import { WebWeek05Link } from './WebWeek05';
 
 export const handoutUrl = (asset: string) => `${import.meta.env.BASE_URL}materials/${asset}`;
 const size = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -30,6 +31,7 @@ export function Handouts() {
     <Heading eyebrow="LECTURE HANDOUTS" title="수업 필기자료실" description="웹 교안 필기, 노션 강의 필기, 형광펜 표시가 있는 수업 필기본을 읽을 수 있습니다."/>
     <WebWeek03Link/>
     <WebWeek04Link/>
+    <WebWeek05Link/>
     <LateNotionHandoutLink/>
     <h2>형광펜 표시 수업 필기본</h2>
     <div className="scope-facts"><span>PDF 4개</span><span>전체 169쪽</span><span>원본 보기·다운로드</span><span>필기 있는 쪽 바로가기</span></div>

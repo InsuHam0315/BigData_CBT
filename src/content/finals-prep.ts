@@ -1,13 +1,17 @@
 import type { CaseStudy, ExamBlueprint, Lesson, Question, Source, Topic } from "../types";
 import { week03Lessons, week03Summary } from "./web-week03";
 import { week04Notes, week04Summary } from "./web-week04";
+import { week05Notes, week05Summary } from "./web-week05";
 import { week04Practice, week04Mock, type FinalsItem } from "./finals-week04-items";
+import { week05Practice, week05Mock } from "./finals-week05-items";
 
 export const finalsPrepPath = "/finals";
 export const finalsWeek03Id = "W03";
 export const finalsWeek03Topic = "W3";
 export const finalsWeek04Id = "W04";
 export const finalsWeek04Topic = "W4";
+export const finalsWeek05Id = "W05";
+export const finalsWeek05Topic = "W5";
 
 type Item = FinalsItem;
 const practice: Item[] = [
@@ -31,63 +35,67 @@ const mock: Item[] = [
   [[18, 19, 20], "승객 한 명에 SibSp=1, Parch=2가 기록돼 있다. FamilySize를 어떻게 보고할까?", ["3, 기록된 동행 가족만 집계", "2, Parch가 더 크므로 이를 사용", "4, 동일 예약의 가족 전체가 확인됨", "4, 기록된 동행 유형의 인원에 본인을 포함"], 3, "1+2+1=4다. 원자료에 기록된 동행 특성의 파생값으로, 가족·예약 관계 전체를 복원하지는 않는다."],
 ];
 
-const topic: Topic = {id: finalsWeek03Topic, title: "3주차 · 넷플릭스와 타이타닉 EDA", subtitle: "프로파일링, 분모와 차트 해석"};
-const hadoop: Topic = {id: finalsWeek04Topic, title: "4주차 · Hadoop과 HDFS", subtitle: "아키텍처, 복제, 장애 대응, Hyper‑V 실습"};
-export const finalsPrepTopics = [topic, hadoop];
-export const finalsPrepSources: Source[] = [
-  {id: finalsWeek03Id, filename:"웹사이트-week-03.pdf", role:"primary", pages:90},
-  {id: finalsWeek04Id, filename:"웹사이트-week-04.pdf", role:"primary", pages:15},
-];
-const refs = [{sourceId: finalsWeek03Id, pages:[2, 6, 8, 10, 12, 14, 18, 19, 20]}];
+const units = [
+  {id:finalsWeek03Id, topic:finalsWeek03Topic, title:"3주차 · 넷플릭스와 타이타닉 EDA", subtitle:"프로파일링, 분모와 차트 해석",
+    pdfPages:90, refs:[2,6,8,10,12,14,18,19,20], notes:week03Lessons, summary:week03Summary, practice, mock},
+  {id:finalsWeek04Id, topic:finalsWeek04Topic, title:"4주차 · Hadoop과 HDFS", subtitle:"아키텍처, 복제, 장애 대응, Hyper‑V 실습",
+    pdfPages:15, refs:[2,3,4,5,6,7], notes:week04Notes, summary:week04Summary, practice:week04Practice, mock:week04Mock},
+  {id:finalsWeek05Id, topic:finalsWeek05Topic, title:"5주차 · Hadoop Streaming WordCount", subtitle:"키별 집계, 분산 실행, 입력 규모별 시간",
+    pdfPages:10, refs:[2,3,4,5,6,7,8,9], notes:week05Notes, summary:week05Summary, practice:week05Practice, mock:week05Mock},
+] as const;
+export const finalsPrepTopics: Topic[] = units.map(unit => ({id:unit.topic,title:unit.title,subtitle:unit.subtitle}));
+export const finalsPrepSources: Source[] = units.map(unit => ({
+  id:unit.id, filename:`웹사이트-week-${unit.id.slice(1)}.pdf`, role:"primary", pages:unit.pdfPages,
+}));
 
 export function isFinalsPrepQuestion(id: string) {
-  return /^W0[34][PM]0[1-8]$/.test(id);
+  return /^W0[345][PM]0[1-8]$/.test(id);
 }
 
 export const finalsPrepRounds = [
-  {id:"week03-practice", title:"3주차 CBT 연습", mode:"practice", combined:false},
-  {id:"week03-mock", title:"3주차 미니 모의고사", mode:"exam", combined:false},
-  {id:"weeks03-04-practice", title:"3·4주차 종합 CBT", mode:"practice", combined:true},
-  {id:"weeks03-04-mock", title:"3·4주차 종합 모의고사", mode:"exam", combined:true},
+  {id:"week03-practice", title:"3주차 CBT 연습", mode:"practice", unitCount:1},
+  {id:"week03-mock", title:"3주차 미니 모의고사", mode:"exam", unitCount:1},
+  {id:"weeks03-04-practice", title:"3·4주차 종합 CBT", mode:"practice", unitCount:2},
+  {id:"weeks03-04-mock", title:"3·4주차 종합 모의고사", mode:"exam", unitCount:2},
+  {id:"weeks03-05-practice", title:"3~5주차 종합 CBT", mode:"practice", unitCount:3},
+  {id:"weeks03-05-mock", title:"3~5주차 종합 모의고사", mode:"exam", unitCount:3},
 ] as const;
 
 const optionIds = ["A", "B", "C", "D"];
-function buildItems(items: Item[], isHadoop: boolean, mode: "practice" | "exam"): Question[] {
-  const sourceId = isHadoop ? finalsWeek04Id : finalsWeek03Id;
+function buildItems(unit: typeof units[number], mode: "practice" | "exam"): Question[] {
+  const {id:sourceId, topic} = unit;
+  const items = mode === "practice" ? unit.practice : unit.mock;
   return items.map(([pages, stem, options, correct, explanation, exhibit, webSection], index) => ({
     id:`${sourceId}${mode === "practice" ? "P" : "M"}0${index + 1}`,
-    caseId:sourceId, lessonId:sourceId, topic:isHadoop ? finalsWeek04Topic : finalsWeek03Topic,
-    kind:"choice", difficulty:"보통", skill:exhibit ? "표 해석" : "개념 적용", mistake:"개념",
+    caseId:sourceId, lessonId:sourceId, topic,
+    kind:"choice", difficulty:"보통", skill:exhibit?.code ? "코드 읽기" : exhibit ? "표 해석" : "개념 적용", mistake:"개념",
     stem, choices:options.map((option, i) => ({id:optionIds[i], text:option, reason:i===correct ? explanation : ""})),
     correctId:optionIds[correct], explanation, steps:[], commonError:"",
     sources:pages.length ? [{sourceId, pages}] : [], webSection, origin:"직접 작성한 예상 연습문제", exhibit,
   }));
 }
-const practice03 = buildItems(practice, false, "practice");
-const mock03 = buildItems(mock, false, "exam");
-const practice04 = buildItems(week04Practice, true, "practice");
-const mock04 = buildItems(week04Mock, true, "exam");
-export const finalsPrepQuestions = [...practice03, ...mock03, ...practice04, ...mock04];
+const practiceBanks = units.map(unit => buildItems(unit, "practice"));
+const mockBanks = units.map(unit => buildItems(unit, "exam"));
+export const finalsPrepQuestions = [...practiceBanks.flat(), ...mockBanks.flat()];
 
 export const finalsPrepBlueprints: ExamBlueprint[] = finalsPrepRounds.map(round => {
-  const first = round.mode === "practice" ? practice03 : mock03;
-  const second = round.mode === "practice" ? practice04 : mock04;
-  const questions = round.combined ? first.flatMap((question, i) => [question, second[i]]) : first;
+  const banks = (round.mode === "practice" ? practiceBanks : mockBanks).slice(0,round.unitCount);
+  const questions = banks[0].flatMap((_, i) => banks.map(bank => bank[i]));
   return {
-    id:round.id, title:round.title, description:round.combined ? "넷플릭스·타이타닉 EDA와 Hadoop·HDFS" : topic.subtitle,
-    defaultCount:questions.length, defaultMinutes:round.combined ? 24 : 12,
-    caseIds:round.combined ? [finalsWeek03Id, finalsWeek04Id] : [finalsWeek03Id], questionIds:questions.map(q=>q.id),
+    id:round.id, title:round.title, description:units.slice(0,round.unitCount).map(unit=>unit.subtitle).join(" · "),
+    defaultCount:questions.length, defaultMinutes:round.unitCount * 12,
+    caseIds:units.slice(0,round.unitCount).map(unit=>unit.id), questionIds:questions.map(q=>q.id),
   };
 });
 
-export const finalsPrepLessons: Lesson[] = finalsPrepTopics.map((unit, i) => ({
-  id:finalsPrepSources[i].id, topic:unit.id, title:unit.title, intro:unit.subtitle, minutes:15,
+export const finalsPrepLessons: Lesson[] = units.map(unit => ({
+  id:unit.id, topic:unit.topic, title:unit.title, intro:unit.subtitle, minutes:15,
   prerequisiteIds:[], walkthrough:[], workedExamples:[], codeKind:"python", selfChecks:[],
-  keyPoints:(i ? week04Summary : week03Summary).map(point=>point.meaning), tags:[], objectives:[], sections:[], additionalSections:[],
-  corrections:[], terms:(i ? week04Notes : week03Lessons).flatMap(lesson=>lesson.points.map(([term, meaning])=>[term, meaning])),
+  keyPoints:unit.summary.map(point=>point.meaning), tags:[], objectives:[], sections:[], additionalSections:[],
+  corrections:[], terms:unit.notes.flatMap(lesson=>lesson.points.map(([term, meaning])=>[term, meaning])),
   code:"", codeNotes:[], readOrder:[], mistakes:[],
-  check:{question:(i ? week04Practice : practice)[0][1], answer:(i ? week04Practice : practice)[0][4]},
-  caseIds:[finalsPrepSources[i].id], sources:i ? [{sourceId:finalsWeek04Id,pages:[2,3,4,5,6,7]}] : refs, supplements:[],
+  check:{question:unit.practice[0][1], answer:unit.practice[0][4]},
+  caseIds:[unit.id], sources:[{sourceId:unit.id,pages:[...unit.refs]}], supplements:[],
 }));
 
 export const finalsPrepCases: CaseStudy[] = finalsPrepLessons.map(lesson => ({
