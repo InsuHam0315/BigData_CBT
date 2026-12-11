@@ -91,7 +91,8 @@ export function Explanation({ q, answer, result }: { q: Question; answer?: strin
         연결 강의 · {lessonMap[q.lessonId].title}
         <ArrowRight size={14} />
       </Link>
-      <Sources refs={q.sources} />
+      {q.webSection && <p className="source-page">웹 교안 근거 · 4주차 {q.webSection}절</p>}
+      {q.sources.length > 0 && <Sources refs={q.sources} />}
     </div>
   );
 }

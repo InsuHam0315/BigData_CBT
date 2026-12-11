@@ -12,7 +12,7 @@ try {
     await page.goto(base + "#/");
     await page.getByRole("main").getByRole("link", {name:/기말고사 학습실/}).click();
     await page.getByRole("heading", {name:"기말고사 학습실",exact:true}).waitFor();
-    await page.getByRole("link", {name:"강의자료·필기 열기"}).click();
+    await page.getByRole("link", {name:"3주차 강의자료·필기 열기"}).click();
     await page.getByRole("heading", {name:"Summary · 핵심 필기"}).waitFor();
     await page.getByRole("button", {name:"읽기 완료",exact:true}).click();
     await page.getByRole("button", {name:"읽기 완료 해제",exact:true}).waitFor();
@@ -40,6 +40,26 @@ try {
     await page.getByRole("button",{name:"모의고사 시작",exact:true}).click();
     await page.getByText("W03M01",{exact:true}).waitFor();
     assert.match(await page.locator(".quiz-header .timer").innerText(),/1[12]:\d\d/);
+    await page.goto(base + "#/finals");
+    await page.getByRole("link",{name:"4주차 강의자료·필기 열기",exact:true}).click();
+    await page.getByRole("heading",{name:"하둡의 원리와 분산 파일시스템 실습환경",exact:true}).waitFor();
+    const figures = page.locator(".week03-example figure img");
+    assert.equal(await figures.count(),3);
+    for (const figure of await figures.all()) {
+      await figure.scrollIntoViewIfNeeded();
+      assert(await figure.evaluate(async element => { await element.decode(); return element.naturalWidth > 900; }));
+    }
+    await page.getByRole("link",{name:"3·4주차 종합 CBT 풀기"}).click();
+    await page.getByRole("button",{name:"연습 시작",exact:true}).click();
+    await page.getByText("W03P01",{exact:true}).waitFor();
+    assert.equal(await page.locator(".choices input").count(),4);
+    await page.getByRole("button",{name:"다음",exact:true}).click();
+    await page.getByText("W04P01",{exact:true}).waitFor();
+    assert.equal(await page.locator(".choices input").count(),4);
+    await page.goto(base + "#/finals/weeks03-04-mock");
+    await page.getByRole("button",{name:"모의고사 시작",exact:true}).click();
+    await page.getByText("W03M01",{exact:true}).waitFor();
+    assert.match(await page.locator(".quiz-header .timer").innerText(),/2[34]:\d\d/);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth<=1));
     assert.deepEqual(errors,[]);
     await context.close();

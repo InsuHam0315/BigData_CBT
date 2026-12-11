@@ -11,8 +11,9 @@ import { Classroom } from './Classroom';
 import { AssessmentScope } from '../components/AssessmentScope';
 import { HandoutHomeLink, RelatedHandouts } from './Handouts';
 import { lateNotionHandoutsPath } from './LateNotionHandouts';
-import { finalsWeek03Id, finalsWeek03Topic } from '../content/finals-prep';
+import { finalsWeek03Id, finalsWeek03Topic, finalsWeek04Id, finalsWeek04Topic } from '../content/finals-prep';
 import { webWeek03Path } from '../content/web-week03';
+import { webWeek04Path } from '../content/web-week04';
 import { ChapterSummary } from '../components/ChapterSummary';
 import chapterSummaries from '../content/final/chapter-summaries.json';
 
@@ -88,6 +89,7 @@ export function LessonEntry() {
   const lastSegment=location.pathname.split('/').at(-1)??'';
   const params = new URLSearchParams(location.search);
   if(lastSegment===finalsWeek03Id||params.get('topic')===finalsWeek03Topic)return <Navigate replace to={webWeek03Path}/>;
+  if(lastSegment===finalsWeek04Id||params.get('topic')===finalsWeek04Topic)return <Navigate replace to={webWeek04Path}/>;
   const notionUnit=lateNotionUnits.find(unit=>unit.id===lastSegment||unit.topic===params.get('topic'));
   if(notionUnit)return <Navigate replace to={`${lateNotionHandoutsPath}/${notionUnit.id}`}/>;
   const document=courseLessonDocument[lastSegment];
