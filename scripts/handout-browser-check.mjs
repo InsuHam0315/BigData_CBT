@@ -40,6 +40,16 @@ try{
   await overflow('week03');
   await page.getByRole('link',{name:'수업 필기자료실',exact:true}).filter({visible:true}).last().click();
   await page.getByRole('heading',{name:'수업 필기자료실',exact:true}).waitFor();
+  await page.goto(base+'#/handouts/environment?page=2');
+  await page.getByRole('heading',{name:'빅데이터환경 개요',exact:true}).waitFor();
+  assert.equal(await page.getByLabel('PDF 쪽',{exact:true}).inputValue(),'2');
+  const finalsLinks=page.getByRole('navigation',{name:'기말고사 자료 바로가기',exact:true});
+  assert(await finalsLinks.getByRole('link',{name:'기말고사 학습실',exact:true}).isVisible());
+  if(width>760)assert(await page.getByRole('navigation',{name:'주요 메뉴',exact:true}).getByRole('link',{name:'기말고사 학습실',exact:true}).isVisible());
+  await finalsLinks.getByRole('link',{name:'5주차 웹 교안',exact:true}).click();
+  await page.getByRole('heading',{name:'Hadoop Streaming으로 WordCount 실행',exact:true}).waitFor();
+  await page.goto(base+'#/handouts');
+  await page.getByRole('heading',{name:'수업 필기자료실',exact:true}).waitFor();
   if(width===390||width===1440)await page.screenshot({path:`test-results/handouts-${width}.png`,fullPage:true,animations:'disabled'});
   for(const d of documents){
    await page.goto(base+'#/handouts/'+d.id);await page.getByRole('heading',{name:d.title,exact:true}).waitFor();

@@ -8,6 +8,8 @@ import { LateNotionHandoutLink } from './LateNotionHandouts';
 import { WebWeek03Link } from './WebWeek03';
 import { WebWeek04Link } from './WebWeek04';
 import { WebWeek05Link } from './WebWeek05';
+import { finalsPrepPath } from '../content/finals-prep';
+import { webWeek05Path } from '../content/web-week05';
 
 export const handoutUrl = (asset: string) => `${import.meta.env.BASE_URL}materials/${asset}`;
 const size = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -45,6 +47,10 @@ export function Handouts() {
   const selectPage=(next:number)=>{setParams({page:String(next)});setPreview(true);};
   return <>
     <Link className="back-link" to="/handouts"><ArrowLeft size={15}/>필기자료실</Link>
+    <nav className="actions" aria-label="기말고사 자료 바로가기">
+      <Link className="button" to={finalsPrepPath}><BookOpen size={16}/>기말고사 학습실</Link>
+      <Link className="button" to={webWeek05Path}><FileText size={16}/>5주차 웹 교안</Link>
+    </nav>
     <Heading eyebrow={`HANDOUT ${document.number} · 원본 필기 PDF`} title={document.title} description={document.description}/>
     <p className="muted handout-filename">{document.filename} · {document.pages}쪽 · {size(document.bytes)}</p>
     <div className="actions handout-actions"><Link className="button" to={`/notebook/${document.id}`}><BookOpen size={16}/>이 PDF 핵심 필기·Summary</Link><a className="button primary" href={url} target="_blank" rel="noopener noreferrer"><ExternalLink size={16}/>새 탭에서 원본 보기</a><a className="button" href={handoutUrl(document.asset)} download={document.filename}><Download size={16}/>원본 다운로드</a><Link className="button" to="/lessons"><BookOpen size={16}/>19쪽 보충 강의</Link></div>
