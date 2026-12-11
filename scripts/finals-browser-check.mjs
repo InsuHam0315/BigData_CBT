@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const base = process.env.CBT_BASE ?? "http://127.0.0.1:4173/BigData_CBT/";
+const browser = await chromium.launch({ headless: true, channel: process.platform === "win32" ? "msedge" : undefined });
+try {
+  for (const width of [390, 1440]) {
+    const context = await browser.newContext({viewport:{width,height:920}, reducedMotion:"reduce"});
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(base + "#/");
+    await page.getByRole("main").getByRole("link", {name:/기말고사 학습실/}).click();
+    await page.getByRole("heading", {name:"기말고사 학습실",exact:true}).waitFor();
+    await page.getByRole("link", {name:"강의자료·필기 열기"}).click();
+    await page.getByRole("heading", {name:"Summary · 핵심 필기"}).waitFor();
+    await page.getByRole("button", {name:"읽기 완료",exact:true}).click();
+    await page.getByRole("button", {name:"읽기 완료 해제",exact:true}).waitFor();
+    await page.getByRole("link", {name:"3주차 CBT 풀기"}).click();
+    await page.getByRole("checkbox", {name:"선지 순서 섞기"}).uncheck();
+    await page.getByRole("button", {name:"연습 시작",exact:true}).click();
+    await page.getByText("W03P01",{exact:true}).waitFor();
+    await page.locator('.choices input[value="A"]').click();
+    await page.locator('.choice.selected input[value="A"]:checked').waitFor();
+    await page.getByRole("button",{name:"답안 확인",exact:true}).click();
+    await page.locator(".choice-incorrect").waitFor();
+    await page.getByRole("link",{name:/연결 강의.*타이타닉/}).click();
+    await page.waitForURL("**/#/handouts/web-week-03");
+    await page.getByRole("link",{name:"이어서 풀기",exact:true}).click();
+    await page.locator(".choice-incorrect").waitFor();
+    if (width < 1200) await page.getByRole("button",{name:"문제 번호",exact:true}).click();
+    await page.getByRole("button",{name:/전체 제출/}).click();
+    const retake = page.getByRole("link",{name:"같은 회차 다시 풀기",exact:true});
+    await retake.waitFor();
+    assert.equal(await retake.getAttribute("href"),"#/finals/week03-practice");
+    await page.getByRole("main").getByRole("link",{name:"오답노트",exact:true}).click();
+    await page.locator(".wrong-card").getByText("W03P01",{exact:true}).waitFor();
+
+    await page.goto(base + "#/finals/week03-mock");
+    await page.getByRole("button",{name:"모의고사 시작",exact:true}).click();
+    await page.getByText("W03M01",{exact:true}).waitFor();
+    assert.match(await page.locator(".quiz-header .timer").innerText(),/1[12]:\d\d/);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth<=1));
+    assert.deepEqual(errors,[]);
+    await context.close();
+    console.log(`Finals study flow passed at ${width}px`);
+  }
+} finally {
+  await browser.close();
+}

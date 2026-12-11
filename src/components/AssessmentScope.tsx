@@ -2,7 +2,7 @@ import {Link} from 'react-router-dom';
 import type {AssessmentSection} from '../assessment';
 import handouts from '../content/handouts.json';
 
-export function AssessmentScope({section}: {section: AssessmentSection}) {
+export function AssessmentScope({section}: {section: Exclude<AssessmentSection, 'finals'>}) {
   return <section className="notice assessment-scope" aria-label="출제 자료">
     <strong>{section === 'cbt' ? 'CBT 출제 자료 · 빅데이터1-3장.pdf' : '모의고사 출제 자료 · 필기본 PDF 4개 전체'}</strong>
     {section === 'cbt' ? <p>19쪽의 1~3장 전체에서 출제합니다. 5회 × 40문항을 시간 제한 없이 풀고 문항별로 답안을 확인합니다.</p> : <>

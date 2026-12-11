@@ -6,6 +6,7 @@ import { useStudy } from "../context";
 import {questionSection} from "../assessment";
 import handouts from "../content/handouts.json";
 import { webWeek03Path } from "../content/web-week03";
+import { finalsPrepPath } from "../content/finals-prep";
 import figures from '../content/source-figures.json';
 
 type Item = { label: string; to: string; completed?: boolean };
@@ -26,7 +27,7 @@ export function SidebarNav() {
   const location = useLocation();
   const { profile } = useStudy();
   const groups = [
-    { id: "home", label: "홈", path: "/", Icon: House, items: [{label: "학습 대시보드", to: "/"}, {label: "학습 순서·시험 범위", to: "/guide"}] },
+    { id: "home", label: "홈", path: "/", Icon: House, items: [{label: "학습 대시보드", to: "/"}, {label: "기말고사 학습실", to: finalsPrepPath}, {label: "학습 순서·시험 범위", to: "/guide"}] },
     { id: "lessons", label: "보충 강의 · 19쪽", path: "/lessons", Icon: BookOpen, items: [{label: "19쪽 보충 강의 전체", to: "/lessons"}, ...finalLessons.map(l=>({label:l.title,to:`/lessons/${l.id}`,completed:profile.progress.some(p=>p.lessonId===l.id&&p.completed)}))] },
     { id: "notebook", label: "필기용 핵심노트", path: "/notebook", Icon: BookOpen, items: [{label: "PDF 전체 필기", to: "/notebook"}, ...handouts.map(d=>({label:`${d.number}. ${d.title}`,to:`/notebook/${d.id}`})), {label:"모든 장 Summary",to:"/notebook?view=summary"}] },
     { id: "figures", label: "원본 차트 읽기", path: "/figures", Icon: ChartNoAxesCombined, items: [{label:"원본 차트·그림 25개",to:"/figures"},...figures.map(f=>({label:f.title,to:`/figures/${f.id}`}))] },
@@ -40,8 +41,9 @@ export function SidebarNav() {
     { id: "account", label: "계정·백업", path: "/account", Icon: CircleUserRound, items: [{label: "로컬 로그인·프로필", to: "/account"}, {label: "로컬 회원가입", to: "/account?view=register"}, {label: "학습 기록 백업·복원", to: "/account?view=backup"}] },
   ];
   const oldLesson = /^\/lessons\/(?:chapter\/)?[A-H](?:\d+)?$/.test(location.pathname) && !/^\/lessons\/chapter\/F[123]$/.test(location.pathname);
+  const quizSection = questionSection(profile.draft?.questionIds ?? []);
   const active = oldLesson || location.search.includes('archive=1') || location.pathname.startsWith('/archive') || location.pathname.startsWith('/reading') ? "archive" : location.pathname === "/guide" ? "home"
-    : location.pathname === "/quiz" ? (questionSection(profile.draft?.questionIds ?? []) ?? (profile.draft?.mode === "exam" ? "mock" : "cbt"))
+    : location.pathname === "/quiz" ? (quizSection === "finals" ? "home" : quizSection ?? (profile.draft?.mode === "exam" ? "mock" : "cbt"))
     : location.pathname.startsWith("/results") ? "records"
     : location.pathname === "/practice" ? (location.search.includes("wrong=1") ? "wrong" : "records")
     : groups.find((g) => g.path !== "/" && location.pathname.startsWith(g.path))?.id ?? "home";

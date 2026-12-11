@@ -2,8 +2,11 @@ import { FileText, ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ChapterSummary } from "../components/ChapterSummary";
 import { Code } from "../components/Materials";
-import { Heading } from "../components/UI";
+import { BookmarkButton, Heading } from "../components/UI";
 import { webWeek03Path, week03Appendix, week03Checks, week03Lessons, week03Summary } from "../content/web-week03";
+import { finalsPrepPath, finalsWeek03Id } from "../content/finals-prep";
+import { useStudy } from "../context";
+import { readLesson } from "../storage";
 import "./WebWeek03.css";
 
 const figure = `${import.meta.env.BASE_URL}figures/web-week03/titanic-eda.png`;
@@ -67,11 +70,18 @@ print(family_size.value_counts().sort_index())`}/>
 }
 
 export function WebWeek03() {
+  const { profile, session, run } = useStudy();
+  const done = profile.progress.some(entry => entry.lessonId === finalsWeek03Id && entry.completed);
   return <div className="web-week03">
     <Link className="back-link" to="/handouts"><ArrowLeft size={15}/>수업 필기자료실</Link>
     <Heading eyebrow="3주차 웹 교안" title="넷플릭스 카탈로그와 타이타닉 승객 EDA"
       description="먼저 한 행의 의미를 확인하고, 질문에 맞는 분모로 집계한 뒤 차트에서 확인한 사실과 해석의 한계를 적습니다."/>
     <p className="source-page">기준 자료 · 웹사이트-week-03.pdf 1–23쪽 · 웹 본문 3.2–3.4와 캡처 대조</p>
+    <div className="actions">
+      <Link className="button" to={finalsPrepPath}>기말고사 학습실</Link>
+      <BookmarkButton targetId={finalsWeek03Id} kind="lesson"/>
+      <button onClick={() => void run(readLesson(session.userId, finalsWeek03Id, !done))}>{done ? "읽기 완료 해제" : "읽기 완료"}</button>
+    </div>
     <article className="panel">
       {week03Lessons.map(lesson => <section className="week03-section" key={lesson.title}>
         <ChapterSummary title={lesson.title} items={lesson.points.map(([term, meaning]) => ({term, meaning}))}/>
@@ -96,6 +106,8 @@ export function WebWeek03() {
         </details>
       </section>
       <div className="actions">
+        <Link className="button primary" to={`${finalsPrepPath}/week03-practice`}>3주차 CBT 풀기</Link>
+        {profile.draft && <Link className="button" to="/quiz">이어서 풀기</Link>}
         <Link className="button" to="/notebook/netflix">넷플릭스 필기 더 보기</Link>
         <Link className="button" to="/handouts/late-notion/NT5">타이타닉 노션 필기</Link>
       </div>

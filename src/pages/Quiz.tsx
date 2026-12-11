@@ -33,7 +33,8 @@ import { Materials, Sources } from "../components/Materials";
 import {SourceFigure} from '../components/SourceFigure';
 import {TeacherBadge} from '../components/ChapterSummary';
 import {QuestionExhibit} from '../components/QuestionExhibit';
-const isCompactQuestion=(id:string)=>isFinalQuestion(id)||isCourseQuestion(id)||isLateNotionQuestion(id);
+import {isFinalsPrepQuestion} from '../content/finals-prep';
+const isCompactQuestion=(id:string)=>isFinalQuestion(id)||isCourseQuestion(id)||isLateNotionQuestion(id)||isFinalsPrepQuestion(id);
 export function answerText(q: Question, value: string | undefined) {
   return !value?.trim()
     ? "미응답"
@@ -63,7 +64,7 @@ export function Explanation({ q, answer, result }: { q: Question; answer?: strin
           <li key={i}>{s}</li>
         ))}
       </ol>}
-      {q.choices && !isFinalQuestion(q.id) && !isLateNotionQuestion(q.id) && (
+      {q.choices && !isFinalQuestion(q.id) && !isLateNotionQuestion(q.id) && !isFinalsPrepQuestion(q.id) && (
         <details>
           <summary>선지별 이유</summary>
           <ul>
@@ -453,7 +454,7 @@ export function Results() {
           내 기록
         </Link>
         <Link className="button primary" to={lateNotion ? "/cbt/late-notion" : `/${section}`}>
-          {lateNotion ? "11월 이후 노션 CBT 회차 선택" : section === "cbt" ? "1~3장 CBT 회차 선택" : "필기본 4개 모의고사 회차 선택"}
+          {lateNotion ? "11월 이후 노션 CBT 회차 선택" : section === "finals" ? "기말고사 학습실" : section === "cbt" ? "1~3장 CBT 회차 선택" : "필기본 4개 모의고사 회차 선택"}
         </Link>
         {round && <Link className="button" to={roundStartPath(round.id, section)}>같은 회차 다시 풀기</Link>}
       </div>

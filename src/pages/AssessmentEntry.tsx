@@ -5,16 +5,22 @@ import {FinalStart} from './FinalStudy';
 import {CourseStart} from './CourseStudy';
 import {QuizStart} from './QuizStart';
 import {LateNotionStudy} from './LateNotionStudy';
+import { finalsPrepPath } from '../content/finals-prep';
 
-export function AssessmentEntry({section}: {section: AssessmentSection}) {
+export function AssessmentEntry({section}: {section: Exclude<AssessmentSection, 'finals'>}) {
   const {roundId} = useParams();
   const {pathname, search} = useLocation();
   const target = assessmentEntryPath(section, roundId, search);
   if (pathname !== target || new URLSearchParams(search).has('scope')) return <Navigate replace to={target}/>;
   if (roundId && /^late-notion(?:-[1-3])?$/.test(roundId)) return <LateNotionStudy/>;
   if (!roundId && section === 'cbt') return <>
+    <div className="notice"><Link to={finalsPrepPath}>기말고사 학습실 →</Link></div>
     <div className="notice"><Link to="/cbt/late-notion">11월 이후 노션 CBT · 종합 1~3회차 →</Link></div>
     <FinalStart/>
+  </>;
+  if (!roundId && section === 'mock') return <>
+    <div className="notice"><Link to={finalsPrepPath}>기말고사 학습실 →</Link></div>
+    <CourseStart/>
   </>;
   if (!roundId || roundSection(roundId)) return section === 'cbt' ? <FinalStart/> : <CourseStart/>;
   if (blueprints.some(round => round.id === roundId)) return <>
