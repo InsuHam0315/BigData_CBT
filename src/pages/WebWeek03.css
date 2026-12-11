@@ -1,0 +1,59 @@
+.week03-example,
+.week03-section {
+  margin-bottom: 22px;
+}
+
+.week03-section details,
+.week03-code {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.week03-section summary,
+.week03-code summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.web-week03 .table-scroll th,
+.web-week03 .table-scroll td {
+  white-space: normal;
+}
+
+.week03-example figure {
+  margin: 20px 0;
+}
+
+.week03-example img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.week03-example figcaption {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.week03-chart-guide {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 10px;
+}
+
+.week03-chart-guide div {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.week03-chart-guide dt {
+  font-weight: 700;
+}
+
+.week03-chart-guide dd {
+  margin: 4px 0 0;
+}

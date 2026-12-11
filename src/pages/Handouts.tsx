@@ -5,6 +5,7 @@ import handouts from '../content/handouts.json';
 import { lessonMap } from '../content';
 import { Heading } from '../components/UI';
 import { LateNotionHandoutLink } from './LateNotionHandouts';
+import { WebWeek03Link } from './WebWeek03';
 
 export const handoutUrl = (asset: string) => `${import.meta.env.BASE_URL}materials/${asset}`;
 const size = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -25,7 +26,8 @@ export function Handouts() {
   const document = handouts.find(d=>d.id===documentId);
   if(documentId&&!document)return <section className="empty panel"><h1>필기자료를 찾을 수 없습니다.</h1><Link className="button" to="/handouts">필기자료실로</Link></section>;
   if(!document)return <>
-    <Heading eyebrow="LECTURE HANDOUTS" title="수업 필기자료실" description="11월 이후 노션 강의 필기와 형광펜 표시가 있는 수업 필기본을 읽을 수 있습니다."/>
+    <Heading eyebrow="LECTURE HANDOUTS" title="수업 필기자료실" description="웹 교안 필기, 노션 강의 필기, 형광펜 표시가 있는 수업 필기본을 읽을 수 있습니다."/>
+    <WebWeek03Link/>
     <LateNotionHandoutLink/>
     <h2>형광펜 표시 수업 필기본</h2>
     <div className="scope-facts"><span>PDF 4개</span><span>전체 169쪽</span><span>원본 보기·다운로드</span><span>필기 있는 쪽 바로가기</span></div>

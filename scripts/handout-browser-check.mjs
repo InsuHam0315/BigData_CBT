@@ -25,6 +25,21 @@ try{
   page.on('pageerror',e=>report.errors.push(e.message));
   const overflow=async label=>{await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const n=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert(n<=1,`${width} ${label}: overflow ${n}`);};
   await page.goto(base+'#/handouts');await page.getByRole('heading',{name:'수업 필기자료실',exact:true}).waitFor();assert.equal(await page.locator('.handout-card').count(),4);await overflow('index');
+  await page.getByRole('link',{name:'3주차 필기 보기',exact:true}).click();
+  await page.getByRole('heading',{name:'넷플릭스 카탈로그와 타이타닉 승객 EDA',exact:true}).waitFor();
+  assert.equal(await page.locator('.week03-example tbody tr').count(),7);
+  assert.match(await page.locator('.week03-example tbody tr').first().innerText(),/96\.8%/);
+  const week03Figure=page.locator('.week03-example img');
+  await week03Figure.scrollIntoViewIfNeeded();
+  assert(await week03Figure.evaluate(async image=>{await image.decode();return image.naturalWidth>1000}));
+  await page.getByText('Python 집계 코드',{exact:true}).click();
+  assert(await page.getByText(/survival_rate="mean"/).isVisible());
+  await page.getByText('별첨 · 넷플릭스 심화 참고자료',{exact:true}).click();
+  await page.getByText('86–90쪽',{exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Summary · 핵심 필기',exact:true}).waitFor();
+  await overflow('week03');
+  await page.getByRole('link',{name:'수업 필기자료실',exact:true}).filter({visible:true}).last().click();
+  await page.getByRole('heading',{name:'수업 필기자료실',exact:true}).waitFor();
   if(width===390||width===1440)await page.screenshot({path:`test-results/handouts-${width}.png`,fullPage:true,animations:'disabled'});
   for(const d of documents){
    await page.goto(base+'#/handouts/'+d.id);await page.getByRole('heading',{name:d.title,exact:true}).waitFor();
