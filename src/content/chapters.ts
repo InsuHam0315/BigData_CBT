@@ -1,4 +1,4 @@
-import type { Lesson, SourceSection, Question } from "../types";
+import type { Lesson, SourceSection, SourceRef, Question } from "../types";
 import { topics, lessons, finalLessons, lessonMap, lateNotionUnits } from "./index";
 import { week03Lessons } from "./web-week03";
 import { week04Notes } from "./web-week04";
@@ -84,7 +84,7 @@ const additions: Record<string, Section[]> = {
 
 const sections: Record<string, Section[]> = {
   W03: [web("W03", week03Lessons[5]), { ...notion("NT5",0,[1,2]), heading:"집단별 분포와 산포" }],
-  NT5: [notion("NT5",1)],
+  NT5: [{...notion("NT5",0,[0]),heading:"검증 표와 제출 표 나누기"},notion("NT5",1,[1,2])],
   NT52: [notion("NT52",0), notion("NT52",1)],
   NTML: [notion("NTML",2), notion("NTML",3)],
   NT61: [notion("NT61",0)],
@@ -100,12 +100,24 @@ const sections: Record<string, Section[]> = {
   NT121: [notion("NT121",0), notion("NT121",1)],
 };
 
+// A source can appear under several headings. Show one combined page range in the footer.
+function unitSources(refs: SourceRef[]) {
+  const pages = new Map<string, Set<number>>();
+  for (const ref of refs) {
+    if (!ref.pages.length) continue;
+    const group = pages.get(ref.sourceId) ?? new Set<number>();
+    ref.pages.forEach(page => group.add(page));
+    pages.set(ref.sourceId, group);
+  }
+  return Array.from(pages, ([sourceId, group])=>({sourceId, pages:[...group].sort((a,b)=>a-b)}));
+}
+
 function makeUnit(g: Guide): ChapterLesson {
   const [first,second] = g.checks;
   const body = sections[g.id];
   return {
     ...lessonMap[g.id], chapter:g.chapter, title:g.title, intro:g.intro, prerequisiteIds:g.before,
-    sections:body, sources:body.map(s=>s.source).filter(s=>s.pages.length),
+    sections:body, sources:unitSources(body.map(s=>s.source)),
     objectives:g.goals, additionalSections:[{heading:g.example, body:[g.explanation]}],
     codeKind:g.python ? "python" : "diagram", code:g.code, codeNotes:[g.note],
     terms:g.terms, mistakes:g.mistakes, readOrder:g.steps, keyPoints:g.summary,
@@ -117,7 +129,7 @@ export const chapterLessons: ChapterLesson[] = [
   ...lessons.map(l => {
     const extra = additions[l.id] ?? [];
     return { ...l, chapter:l.topic, sections:[...l.sections,...extra],
-      sources:[...l.sources,...extra.map(s=>s.source).filter(s=>s.pages.length)] };
+      sources:unitSources([...l.sources,...extra.map(s=>s.source)]) };
   }),
   ...guides.map(makeUnit),
 ];

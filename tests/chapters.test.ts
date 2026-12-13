@@ -10,6 +10,7 @@ test("all chapters keep stable progress IDs, study sections and valid references
   for(const l of chapterLessons){
     expect(lessonMap[l.id]).toBeDefined();
     expect(l.prerequisiteIds.every(id=>ids.has(id))).toBe(true);
+    expect(new Set(l.sources.map(r=>r.sourceId)).size).toBe(l.sources.length);
     expect(l.selfChecks.length).toBeGreaterThanOrEqual(2);
     expect(l.terms.every(t=>t.length===3)).toBe(true);
     expect(l.code && l.check.question && l.intro).toBeTruthy();
