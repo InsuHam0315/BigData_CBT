@@ -36,7 +36,10 @@ try{
    const links=await source.locator('ol a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
    assert.equal(links.length,l.sections.length);
    await source.getByRole('button',{name:'교재 읽기 완료',exact:true}).click();
-   await page.reload();await source.getByRole('button',{name:'교재 읽기 완료 해제',exact:true}).waitFor();
+   const saved=source.getByRole('button',{name:'교재 읽기 완료 해제',exact:true});
+   await saved.waitFor();
+   await page.reload();
+   await saved.waitFor();
    for(const [i,link] of links.entries()){
      const id=l.id+'-'+i;
      assert(link.endsWith('?at='+id));
