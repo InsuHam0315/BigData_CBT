@@ -2645,7 +2645,7 @@ details summary:hover {
 .chapter-unit-heading { position:relative; padding-right:55px; margin-bottom:30px; }
 .chapter-unit-heading .bookmark { position:absolute; top:0; right:0; }
 .chapter-unit-heading .eyebrow { letter-spacing:.3px; }
-.chapter-unit-heading h2 { margin:8px 0; font-size:30px; }
+.chapter-unit-heading h2 { margin:8px 0; font-size:30px; word-break:keep-all; text-wrap:balance; }
 .chapter-article .lesson-body-section h3 { font-size:23px; line-height:1.6; }
 .lesson-terms table { min-width:480px; white-space:normal; table-layout:fixed; overflow-wrap:anywhere; }
 .lesson-terms th:first-child { width:24%; }

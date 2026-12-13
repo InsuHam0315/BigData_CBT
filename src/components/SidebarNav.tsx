@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { BookOpen, ChartNoAxesCombined, Check, ChevronDown, CircleUserRound, ClipboardList, FlaskConical, FileText, House, Layers, Target, Timer } from "lucide-react";
-import { lessons, topics, finalLessons, lateNotionUnits } from "../content";
+import { lateNotionUnits } from "../content";
+import { chapterLessons as lessons, chapters as topics, chapterUnit } from "../content/chapters";
 import { useStudy } from "../context";
 import handouts from "../content/handouts.json";
 import { webWeek03Path } from "../content/web-week03";
@@ -15,9 +16,10 @@ type Item = { label: string; to: string; completed?: boolean };
 function current(to: string, path: string, search: string) {
   const [target, query = ""] = to.split("?");
   if (target === "/reading" || target.startsWith("/notebook/") || target.startsWith("/handouts/")) return target === path;
+  if(target==='/lessons')return path==='/lessons'&&!new URLSearchParams(search).has('topic');
   if(target.startsWith('/lessons/chapter/')){
-    const legacy=lessons.find(l=>path===`/lessons/${l.id}`);
-    const topic=legacy?.topic??(path==='/lessons'?new URLSearchParams(search).get('topic'):null);
+    const legacy=chapterUnit(path.split("/")[2]);
+    const topic=legacy?.chapter??(path==='/lessons'?new URLSearchParams(search).get('topic'):null);
     return target===(topic?`/lessons/chapter/${topic}`:path);
   }
   if (target !== path) return false;
@@ -31,11 +33,9 @@ export function SidebarNav() {
   const completed = (id: string) => profile.progress.some(p => p.lessonId === id && p.completed);
   const groups = [
     { id: "home", label: "홈", path: "/", Icon: House, items: [{label: "학습 대시보드", to: "/"}, {label: "기말고사 학습실", to: finalsPrepPath}] },
-    { id: "lessons", label: "장별 강의", path: "/lessons?view=chapters", Icon: BookOpen, items: [
-      {label: "A~H 장별 강의 전체", to: "/lessons?view=chapters"},
-      ...topics.map(t=>({label:`${t.id} · ${t.title}`,to:`/lessons/chapter/${t.id}`,completed:lessons.filter(l=>l.topic===t.id).every(l=>completed(l.id))})),
-      {label: "1~3장 보충 강의 전체", to: "/lessons"},
-      ...finalLessons.map(l=>({label:l.title,to:`/lessons/${l.id}`,completed:completed(l.id)})),
+    { id: "lessons", label: "장별 강의", path: "/lessons", Icon: BookOpen, items: [
+      {label: "전 범위 장별 강의 전체", to: "/lessons"},
+      ...topics.map(t=>({label:`${t.id} · ${t.title}`,to:`/lessons/chapter/${t.id}`,completed:lessons.filter(l=>l.chapter===t.id).every(l=>completed(l.id))})),
     ] },
     { id: "handouts", label: "수업 필기자료", path: "/handouts", Icon: FileText, items: [
       {label: "수업 필기자료실", to: "/handouts"},
@@ -52,7 +52,7 @@ export function SidebarNav() {
     { id: "records", label: "학습기록", path: "/records", Icon: Layers, items: [{label: "기록 개요", to: "/records"}, {label: "강의별 진도", to: "/records?view=progress"}, {label: "응시 이력·점수", to: "/records?view=attempts"}, {label: "취약점 분석", to: "/records?view=weakness"}, {label: "내 북마크", to: "/records?view=bookmarks"}] },
     { id: "review", label: "시험 범위·복습", path: "/guide", Icon: Target, items: [
       {label:"전체 학습 안내",to:"/guide"}, {label:"장별 강의 안내",to:"/guide/chapters"},
-      {label:"A~H 시험 직전 정리",to:"/review"}, {label:"자료 해석 체크리스트",to:"/review?view=checklist"}
+      {label:"전 범위 시험 직전 정리",to:"/review"}, {label:"자료 해석 체크리스트",to:"/review?view=checklist"}
     ] },
     { id: "account", label: "계정·백업", path: "/account", Icon: CircleUserRound, items: [{label: "로컬 로그인·프로필", to: "/account"}, {label: "로컬 회원가입", to: "/account?view=register"}, {label: "학습 기록 백업·복원", to: "/account?view=backup"}] },
   ];

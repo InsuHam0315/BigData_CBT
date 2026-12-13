@@ -50,7 +50,7 @@ try{
    await page.emulateMedia({media:'screen'});report.checks.push('both themes and clean print stylesheet');
   }
   for(const id of ['FN1','FN2','FN3']){
-   await page.goto(base+'#/lessons/'+id);await page.getByRole('heading',{name:finalLessons.find(l=>l.id===id).title,exact:true}).waitFor();assert.equal(await page.locator('.chapter-summary').count(),1);
+   await page.goto(base+'#/lessons/'+id);await page.locator('#'+id+'[open] > summary').filter({hasText:finalLessons.find(l=>l.id===id).title}).waitFor();assert.equal(await page.locator('.chapter-summary').count(),1);
    assert(await page.locator('.chapter-summary dt').count()>=6);await overflow(id+' summary');
   }
   await page.goto(base+'#/notebook/netflix?view=summary');await page.getByRole('heading',{name:'Netflix 데이터 분석 · Summary',exact:true}).waitFor();

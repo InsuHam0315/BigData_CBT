@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { caseMap, questionMap, allQuestions as questions, reviewQuestions, allTopics as topics } from "../content";
+import { chapterLessons, chapters, unitForQuestion } from "../content/chapters";
 import { useStudy } from "../context";
 import { newDraft, selectQuestions } from "../engine";
 import { updateProfile } from "../storage";
@@ -15,16 +16,22 @@ export function FocusPracticeStart() {
   const [starting, setStarting] = useState(false);
   let pool = questions;
   const cid = params.get("case"), qid = params.get("question");
-  const chapter=topics.find(t=>t.id===params.get('topic'));
+  const unit=chapterLessons.find(l=>l.id===params.get('unit'));
+  const group=chapters.find(t=>t.id===params.get('chapter'));
+  const chapter=group ?? topics.find(t=>t.id===params.get('topic'));
   const bookmarks = params.get("bookmarks") === "1", wrong = params.get("wrong") === "1";
   if(qid || bookmarks || wrong) pool = reviewQuestions;
   if (cid) pool = pool.filter((q) => q.caseId === cid);
   if (qid) pool = pool.filter((q) => q.id === qid);
-  if(chapter)pool=pool.filter(q=>q.topic===chapter.id);
+  if(unit)pool=pool.filter(q=>unitForQuestion(q)===unit.id);
+  else if(group){
+    const ids=new Set(chapterLessons.filter(l=>l.chapter===group.id).map(l=>l.id));
+    pool=pool.filter(q=>ids.has(unitForQuestion(q)));
+  }else if(chapter)pool=pool.filter(q=>q.topic===chapter.id);
   if (bookmarks) pool = pool.filter((q) => profile.bookmarks.some((b) => b.kind === "question" && b.targetId === q.id));
   if (wrong) pool = pool.filter((q) => profile.wrongNotes.some((w) => !w.resolved && w.questionId === q.id));
-  if (!cid && !qid && !bookmarks && !wrong && !chapter) pool = [];
-  const title = bookmarks ? "북마크 문제 복습" : wrong ? "오답 다시 풀기" : qid ? "선택 문제 복습" : chapter ? `${chapter.title} · 문제 복습` : "자료 확인 문제";
+  if (!cid && !qid && !bookmarks && !wrong && !chapter && !unit) pool = [];
+  const title = bookmarks ? "북마크 문제 복습" : wrong ? "오답 다시 풀기" : qid ? "선택 문제 복습" : unit ? unit.title+" · 문제 복습" : chapter ? `${chapter.title} · 문제 복습` : "자료 확인 문제";
   const ids = selectQuestions({pool, count: pool.length, random: false}).ids;
   const start = async () => {
     if (!ids.length || starting) return;

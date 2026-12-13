@@ -84,8 +84,7 @@ export function FinalsPrep() {
     <section className="panel">
       <h2>전 범위 학습자료</h2>
       <div className="actions">
-        <Link className="button" to="/lessons?view=chapters">A~H 장별 강의</Link>
-        <Link className="button" to="/lessons">1~3장 보충 강의</Link>
+        <Link className="button" to="/lessons">전 범위 장별 강의</Link>
         <Link className="button" to="/notebook">수업 필기노트</Link>
         <Link className="button" to="/handouts/late-notion">노션 강의자료</Link>
         <Link className="button" to="/handouts/late-notion/NTML">5주차 첨부 · 빅데이터 분석과 머신러닝</Link>

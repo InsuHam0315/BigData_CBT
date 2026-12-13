@@ -7,11 +7,11 @@ import type {
   LocalUser,
   Profile,
   Session,
-  TopicId,
   WrongNote,
 } from "./types";
 import { grade, scoreDraft } from "./engine";
-import { allLessons as lessons, lessonMap, questionMap } from "./content";
+import { chapterLessons } from "./content/chapters";
+import { lessonMap, questionMap } from "./content";
 
 export const DB_NAME = "bigdata-midterm-cbt:v1";
 export const SESSION_KEY = "bigdata-midterm-cbt:tab-session:v1";
@@ -395,8 +395,8 @@ export async function readLesson(
   });
 }
 
-export async function readChapter(owner: string, topic: TopicId, completed: boolean) {
-  const members=lessons.filter(l=>l.topic===topic);
+export async function readChapter(owner: string, topic: string, completed: boolean) {
+  const members=chapterLessons.filter(l=>l.chapter===topic);
   if(!members.length)throw new Error('강의 범위를 찾을 수 없습니다.');
   return updateProfile(owner,p=>{
     const now=new Date().toISOString();

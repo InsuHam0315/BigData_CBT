@@ -27,7 +27,7 @@ try{
    return extra;
   };
   await page.goto(base+'#/lessons');await page.locator('.chapter-card').first().waitFor();
-  assert.equal(await page.locator('.chapter-card').count(),3);
+  assert.equal(await page.locator('.chapter-card').count(),12);
   if(width<=760){
    await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();await page.locator('.sidebar.open').waitFor();
    await page.keyboard.press('Shift+Tab');assert(await page.locator('.sidebar').evaluate(e=>e.contains(document.activeElement)));
@@ -56,8 +56,13 @@ try{
    await page.goto(base+'#/lessons/chapter/'+topic.id);await page.locator('.chapter-unit').first().waitFor();await stable();
    const members=lessons.filter(l=>l.topic===topic.id);
    assert.deepEqual(await page.locator('.chapter-unit').evaluateAll(nodes=>nodes.map(n=>n.id)),members.map(l=>l.id));
-   assert.equal(await page.locator('.lesson-body-section').count(),members.reduce((n,l)=>n+l.sections.length,0));
-   assert.equal(await page.locator('.lesson-body-section>.source-page').count(),members.reduce((n,l)=>n+l.sections.length,0));
+   const sectionCount=await page.locator('.lesson-body-section').count();
+   assert(sectionCount>=members.reduce((n,l)=>n+l.sections.length,0));
+   assert.equal(await page.locator('.lesson-body-section>.source-page').count(),sectionCount);
+   for(const lesson of members){
+    const headings=await page.locator('#'+lesson.id+' .lesson-body-section>h3').allTextContents();
+    assert.deepEqual(headings.slice(0,lesson.sections.length),lesson.sections.map(s=>s.heading));
+   }
    assert.equal(await page.locator('.source-correction').count(),members.reduce((n,l)=>n+l.corrections.length,0));
    assert.equal(await page.locator('.lesson-extra-section').count(),members.reduce((n,l)=>n+l.additionalSections.length,0));
    const duplicates=await page.locator('[id]').evaluateAll(nodes=>{const ids=nodes.map(n=>n.id);return ids.filter((id,i)=>ids.indexOf(id)!==i);});assert.deepEqual(duplicates,[]);

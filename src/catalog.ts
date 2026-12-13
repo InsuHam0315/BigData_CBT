@@ -16,7 +16,7 @@ export function assessmentCatalog(section: "cbt" | "mock") {
         label: b.id === "late-notion-4" ? "5주차 첨부 · 머신러닝 CBT" : b.title,
         to: `/cbt/${b.id}`, count: b.defaultCount,
       })) }] : []),
-      { title: practice ? "1~3장 보충 강의" : "수업 필기본 4개", items: (practice ? finalBlueprints : courseBlueprints).map((b,i) => ({
+      { title: practice ? "교재 1~3장" : "수업 필기본 4개", items: (practice ? finalBlueprints : courseBlueprints).map((b,i) => ({
         label: `${practice ? "1~3장 CBT" : "필기본 모의고사"} ${i + 1}회차`, to: `/${section}/${b.id}`, count: b.defaultCount,
       })) },
     ],

@@ -21,7 +21,7 @@ try{
   await page.screenshot({path:`test-results/final-home-${width}.png`,fullPage:width===1440});
   for(const mode of ['cbt','mock']){
    await page.goto(`${base}#/${mode}?scope=concept`);
-   await page.locator('.source-review:not([open]) > summary').click();await page.getByRole('heading',{name:'1~3장 보충 강의',exact:true}).waitFor();
+   await page.locator('.source-review:not([open]) > summary').click();await page.getByRole('heading',{name:'교재 1~3장',exact:true}).waitFor();
    assert.equal(await page.locator('.catalog-links a[href^="#/cbt/final-"]').count(),5);
    assert.equal(new URL(page.url()).hash,'#/cbt');
    assert.match(await page.locator('.assessment-scope').innerText(),/빅데이터1-3장.pdf/);
@@ -30,16 +30,27 @@ try{
   }
   await page.goto(base+'#/mock/final-3');await page.getByRole('heading',{name:'CBT 3회차',exact:true}).waitFor();assert.equal(new URL(page.url()).hash,'#/cbt/final-3');
   for(const l of lessons){
-   await page.goto(base+'#/lessons/'+l.id);await page.locator('.final-note-section').last().waitFor();
-   assert.equal(await page.locator('.final-note-section').count(),l.sections.length);
-   assert.equal(await page.locator('.final-note-section>.source-page').count(),l.sections.length);
-   assert.equal(await page.locator('main img').count(),0);
-   for(const s of l.sections)assert((await page.locator('.final-note').innerText()).includes(s.body[0]));
-   for(const details of await page.locator('.final-code').all())await details.locator('summary').click();
-   await overflow(l.id+' expanded');
-   await page.getByRole('button',{name:'이 장 읽기 완료',exact:true}).click();await page.getByRole('button',{name:'이 장 읽기 완료 해제',exact:true}).waitFor();
-   await page.reload();await page.getByRole('button',{name:'이 장 읽기 완료 해제',exact:true}).waitFor();
-   if(l.id==='FN3'){await page.locator('.final-note-section').nth(4).scrollIntoViewIfNeeded();await page.screenshot({path:`test-results/final-notes-${width}.png`,fullPage:false});}
+   await page.goto(base+'#/lessons/'+l.id);
+   const source=page.locator('#'+l.id);
+   await source.locator('ol').waitFor();
+   const links=await source.locator('ol a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
+   assert.equal(links.length,l.sections.length);
+   await source.getByRole('button',{name:'교재 읽기 완료',exact:true}).click();
+   await page.reload();await source.getByRole('button',{name:'교재 읽기 완료 해제',exact:true}).waitFor();
+   for(const [i,link] of links.entries()){
+     const id=l.id+'-'+i;
+     assert(link.endsWith('?at='+id));
+     await page.goto(base+link);
+     const section=page.locator('#'+id);
+     await section.locator('.source-page').waitFor();
+     const paragraphs=await section.locator(':scope > p:not(.source-page)').allTextContents();
+     assert(paragraphs.length && paragraphs.every(p=>l.sections[i].body.includes(p)));
+     if(l.id==='FN3' && i>=2 && i<=6){
+       await section.locator('.final-code summary').click();
+       await section.locator('pre').waitFor();
+       await overflow(id+' expanded');
+     }
+   }
    report.notes.push({width,id:l.id,sections:l.sections.length,persisted:true});
   }
   for(let r=0;r<rounds.length;r++){
@@ -97,7 +108,7 @@ try{
   await page.getByRole('button',{name:'답안 확인',exact:true}).click();
   await page.locator('.choice-correct').waitFor();
   await page.getByRole('link',{name:'개념 적용판 새 회차 선택 →',exact:true}).click();
-  await page.locator('.source-review[open]').waitFor();await page.getByRole('heading',{name:'1~3장 보충 강의',exact:true}).waitFor();
+  await page.locator('.source-review[open]').waitFor();await page.getByRole('heading',{name:'교재 1~3장',exact:true}).waitFor();
   console.log(`Verified ${width}px archived question: original wording + answer retained`);
   await ctx.close();
  }

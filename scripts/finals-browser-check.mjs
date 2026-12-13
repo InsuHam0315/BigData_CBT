@@ -24,8 +24,9 @@ try {
     await page.locator('.choice.selected input[value="A"]:checked').waitFor();
     await page.getByRole("button",{name:"답안 확인",exact:true}).click();
     await page.locator(".choice-incorrect").waitFor();
-    await page.getByRole("link",{name:/연결 강의.*타이타닉/}).click();
-    await page.waitForURL("**/#/handouts/web-week-03");
+    await page.getByRole("link",{name:/연결 강의.*분석 환경/}).click();
+    await page.waitForURL("**/#/lessons/E2");
+    await page.locator("#E2").getByRole("heading",{name:/데이터와 노트북의 출처 확인/}).waitFor();
     await page.getByRole("link",{name:"이어서 풀기",exact:true}).click();
     await page.locator(".choice-incorrect").waitFor();
     if (width < 1200) await page.getByRole("button",{name:"문제 번호",exact:true}).click();
@@ -80,6 +81,8 @@ try {
     await page.getByRole("button",{name:"답안 확인",exact:true}).click();
     await page.locator(".choice-correct").waitFor();
     await page.getByRole("link",{name:/연결 강의.*WordCount/}).click();
+    await page.waitForURL("**/#/lessons/W05");
+    await page.locator("#W05").getByRole("link",{name:/관련 수업 필기/}).click();
     await page.waitForURL("**/#/handouts/web-week-05");
     await page.goto(base + "#/finals/weeks03-05-mock");
     await page.getByRole("button",{name:"모의고사 시작",exact:true}).click();
@@ -106,6 +109,8 @@ try {
     await page.getByRole("button",{name:"답안 확인",exact:true}).click();
     await page.locator(".choice-correct").waitFor();
     await page.getByRole("link",{name:/연결 강의.*맵리듀스/}).click();
+    await page.waitForURL("**/#/lessons/W06");
+    await page.locator("#W06").getByRole("link",{name:/관련 수업 필기/}).click();
     await page.waitForURL("**/#/handouts/web-week-06");
     await page.goto(base + "#/finals");
     await page.getByRole("link",{name:"6주차 강의자료·필기 열기",exact:true}).waitFor();

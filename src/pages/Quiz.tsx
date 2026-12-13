@@ -22,6 +22,7 @@ import {
   allTopics as topics,
 } from "../content";
 import type { Attempt, Question, ExamDraft } from "../types";
+import {chapterUnit, unitForQuestion} from "../content/chapters";
 import {questionSection, roundStartPath} from "../assessment";
 import { grade, roundQuestions, topicStats } from "../engine";
 import {
@@ -87,8 +88,8 @@ export function Explanation({ q, answer, result }: { q: Question; answer?: strin
         </>
       )}
       {q.commonError && <p className="mistake-note">흔한 오류: {q.commonError}</p>}
-      <Link className="button" to={q.documentId?`/notebook/${q.documentId}?chapter=${q.notebookChapterId}`:`/lessons/${q.lessonId}`}>
-        연결 강의 · {lessonMap[q.lessonId].title}
+      <Link className="button" to={q.documentId?`/notebook/${q.documentId}?chapter=${q.notebookChapterId}`:`/lessons/${unitForQuestion(q)}`}>
+        연결 강의 · {chapterUnit(unitForQuestion(q))?.title ?? lessonMap[q.lessonId].title}
         <ArrowRight size={14} />
       </Link>
       {q.webSection && <p className="source-page">웹 교안 근거 · 4주차 {q.webSection}절</p>}

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { Lesson } from "../types";
 import { caseMap, lessonMap, questionMap } from "../content";
+import { chapterUnit } from "../content/chapters";
 import { Code, Materials } from "./Materials";
 
 export function LessonPrimer({ lesson }: { lesson: Lesson }) {
@@ -15,7 +16,7 @@ export function LessonPrimer({ lesson }: { lesson: Lesson }) {
           <div className="prerequisite-links">
             {lesson.prerequisiteIds.map((id) => (
               <Link key={id} to={`/lessons/${id}`}>
-                <span className="tag">{id}</span>{lessonMap[id].title}
+                {chapterUnit(id)?.title ?? lessonMap[id].title}
               </Link>
             ))}
           </div>

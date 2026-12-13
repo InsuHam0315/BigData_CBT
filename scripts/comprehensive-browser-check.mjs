@@ -22,7 +22,8 @@ try {
     await page.goto(base+"#/records?view=progress");
     await page.locator('.progress-row').first().waitFor();
     assert.equal(await page.locator('.progress-row').count(),48);
-    await page.locator('.progress-row').filter({hasText:'머신러닝'}).filter({hasText:'읽기 완료'}).getByRole("link").click();
+    await page.locator('.progress-row').filter({hasText:'개체명·관계 추출'}).filter({hasText:'읽기 완료'}).getByRole("link").click();
+    await page.locator("#NTML").getByRole("link",{name:/관련 수업 필기/}).click();
     await main.getByRole('link',{name:"첨부자료 CBT 8문항"}).click();
     const papers = Array.from({length:5}, (_, i) => {
       const suffix = i ? "-" + (i+1) : "";

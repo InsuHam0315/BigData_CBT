@@ -18,7 +18,8 @@ import {
 } from "react-router-dom";
 import { ArrowRight, CircleUserRound, Database, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Moon, Sun, TriangleAlert, X } from "lucide-react";
 import { StudyProvider, useStudy } from "./context";
-import { cases, caseMap, lessons, topics } from "./content";
+import { chapterLessons as lessons, chapters as topics } from "./content/chapters";
+import { cases, caseMap } from "./content";
 import { guestSession, updateProfile } from "./storage";
 import { Code, Materials, Sources } from "./components/Materials";
 import { LessonEntry } from "./pages/FinalStudy";
@@ -29,7 +30,7 @@ import { SidebarNav } from "./components/SidebarNav";
 import { Guide } from "./pages/Guide";
 import { Handouts } from "./pages/Handouts";
 import {CourseHome,CourseGuide} from './pages/CourseStudy';
-import {allLessons} from './content';
+
 import "./style.css";
 import "./pages/Quiz.css";
 const Notebook = lazy(() => import('./pages/Notebook'));
@@ -81,7 +82,7 @@ function Shell() {
     window.addEventListener('keydown',close);
     return()=>{window.removeEventListener('keydown',close);previous?.focus();};
   }, [mobile]);
-  const completed = allLessons.filter(l=>profile.progress.some(p=>p.lessonId===l.id&&p.completed)).length;
+  const completed = lessons.filter(l=>profile.progress.some(p=>p.lessonId===l.id&&p.completed)).length;
   if (!ready)
     return (
       <div className="loading">
@@ -111,12 +112,12 @@ function Shell() {
         <SidebarNav />
         <div className="sidebar-bottom">
           <div className="mini-progress">
-            <span>강의 진행</span>
+            <span>장별 강의 진도</span>
             <b>
-              {completed} / {allLessons.length}개
+              {completed} / {lessons.length}단원
             </b>
           </div>
-          <progress max={allLessons.length} value={completed} />
+          <progress max={lessons.length} value={completed} />
           <p>자료를 읽고, 근거로 답하기.</p>
           <Link to="/account">
             <CircleUserRound size={17} />
@@ -373,7 +374,7 @@ function Review() {
             <span className="topic-letter">{t.id}</span>
             <h2>{t.title}</h2>
             {lessons
-              .filter((l) => l.topic === t.id)
+              .filter((l) => l.chapter === t.id)
               .map((l) => (
                 <details key={l.id}>
                   <summary>{l.title}</summary>
@@ -402,7 +403,7 @@ function Review() {
                     </Link>
                     <Link
                       className="button primary"
-                      to={`/practice?case=${l.caseIds[0]}`}
+                      to={l.chapter===l.topic?`/practice?case=${l.caseIds[0]}`:`/practice?unit=${l.id}`}
                     >
                       대표 문제
                     </Link>

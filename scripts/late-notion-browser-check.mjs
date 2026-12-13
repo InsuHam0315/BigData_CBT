@@ -53,6 +53,7 @@ try {
     await page.locator(".choice-correct").waitFor();
     assert.match(await page.locator(".explanation .sources").innerText(), /타이타닉.*p2, 10/);
     await page.getByRole("link", { name: /연결 강의.*타이타닉/ }).click();
+    await page.locator("#NT5").getByRole("link",{name:/관련 수업 필기/}).click();
     await page.getByRole("heading", { name: /타이타닉 EDA와 생존 예측/ }).waitFor();
     assert.match(page.url(), /#\/handouts\/late-notion\/NT5$/);
     const sourceCharts = page.locator(".late-notion-figures img");
