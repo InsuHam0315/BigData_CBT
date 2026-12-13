@@ -72,6 +72,20 @@ try {
       }
       console.log(width,url,"grading, reload, retake OK");
     }
+    for(const section of ['cbt','mock']){
+      await page.goto(base+'#/'+section+'/mock-1');
+      await page.waitForURL('**/#/'+section);
+      await main.locator('.whole-links').waitFor();
+      assert.equal(await nav.locator('a[href^="#/'+section+'/"]').count(),0);
+      assert.equal(await main.locator('.whole-links a').count(),5);
+      const review=main.locator('.source-review');
+      assert.equal(await review.getAttribute('open'),null);
+      await review.locator('summary').click();
+      await review.locator('.catalog-links a').first().waitFor();
+      assert.equal(await review.locator('.catalog-links a').count(),section==='cbt'?13:9);
+      assert(!/사례형|자료 해석 · A~H/.test(await main.innerText()));
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
+    }
     await page.goto(base+'#/wrong');
     await page.locator('.wrong-card').getByText("N26R04Q02",{exact:true}).first().waitFor();
     assert.deepEqual(errors,[]);

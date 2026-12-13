@@ -5,7 +5,6 @@ import topicData from "./topics.json";
 import lessonData from "./lessons.json";
 import caseData from "./cases.json";
 import questionData from "./questions.json";
-import blueprintData from "./blueprints.json";
 import { finalSources, finalTopics, finalLessons, finalCases, finalQuestions, finalBlueprints, archivedFinalQuestions } from './final';
 export * from './final';
 import {courseSources,courseTopics,courseLessons,courseCases,courseQuestions,courseBlueprints,archivedCourseQuestions} from './course';
@@ -26,7 +25,6 @@ export const topics = topicData as Topic[];
 export const lessons = lessonData as Lesson[];
 export const cases = caseData as CaseStudy[];
 export const questions = questionData as Question[];
-export const blueprints = blueprintData as ExamBlueprint[];
 export const allLessons = [...courseLessons,...finalLessons, ...lateNotionLessons, ...finalsPrepLessons, ...lessons];
 export const allCases = [...courseCases,...finalCases, ...lateNotionCases, ...finalsPrepCases, ...cases];
 export const comprehensiveQuestions = makeComprehensiveQuestions(allLessons);
@@ -50,7 +48,7 @@ export const comprehensiveBlueprints: ComprehensiveRound[] = Object.entries(pape
     questionIds, defaultCount: questionIds.length, defaultMinutes: 60,
   };
 });
-export const allBlueprints = [...comprehensiveBlueprints,...courseBlueprints,...finalBlueprints, ...lateNotionBlueprints, ...finalsPrepBlueprints, ...blueprints];
+export const allBlueprints = [...comprehensiveBlueprints,...courseBlueprints,...finalBlueprints, ...lateNotionBlueprints, ...finalsPrepBlueprints];
 export const lessonMap = Object.fromEntries(allLessons.map((l) => [l.id, l]));
 export const caseMap = Object.fromEntries(allCases.map((c) => [c.id, c]));
 export const sourceMap = Object.fromEntries([...sources,...finalSources,...courseSources,...lateNotionSources,...finalsPrepSources].map((s) => [s.id, s]));

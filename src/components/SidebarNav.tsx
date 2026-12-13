@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import { BookOpen, ChartNoAxesCombined, Check, ChevronDown, CircleUserRound, ClipboardList, FlaskConical, FileText, House, Layers, Target, Timer } from "lucide-react";
 import { lessons, topics, finalLessons, lateNotionUnits } from "../content";
 import { useStudy } from "../context";
-import { assessmentCatalog } from "../catalog";
 import handouts from "../content/handouts.json";
 import { webWeek03Path } from "../content/web-week03";
 import { webWeek04Path } from "../content/web-week04";
@@ -30,14 +29,6 @@ export function SidebarNav() {
   const location = useLocation();
   const { profile } = useStudy();
   const completed = (id: string) => profile.progress.some(p => p.lessonId === id && p.completed);
-  const assessment = (section: "cbt" | "mock") => {
-    const {whole, groups} = assessmentCatalog(section);
-    return [
-      {label: "전체 회차 보기", to: "/" + section}, ...whole,
-      ...(section === "cbt" ? [{label: "노션 CBT 전체", to: "/cbt/late-notion"}] : []),
-      ...groups.flatMap(group => group.items),
-    ];
-  };
   const groups = [
     { id: "home", label: "홈", path: "/", Icon: House, items: [{label: "학습 대시보드", to: "/"}, {label: "기말고사 학습실", to: finalsPrepPath}] },
     { id: "lessons", label: "장별 강의", path: "/lessons?view=chapters", Icon: BookOpen, items: [
@@ -55,8 +46,8 @@ export function SidebarNav() {
     ] },
     { id: "notebook", label: "필기용 핵심노트", path: "/notebook", Icon: BookOpen, items: [{label: "PDF 전체 필기", to: "/notebook"}, ...handouts.map(d=>({label:`${d.number}. ${d.title}`,to:`/notebook/${d.id}`})), {label:"모든 장 Summary",to:"/notebook?view=summary"}] },
     { id: "figures", label: "차트·자료 해석", path: "/figures", Icon: ChartNoAxesCombined, items: [{label:"자료 해석 사례 39개", to:"/reading"},{label:"원본 차트·그림 25개",to:"/figures"},...figures.map(f=>({label:f.title,to:`/figures/${f.id}`}))] },
-    { id: "cbt", label: "CBT", path: "/cbt", Icon: FlaskConical, items: assessment("cbt") },
-    { id: "mock", label: "모의고사", path: "/mock", Icon: Timer, items: assessment("mock") },
+    { id: "cbt", label: "CBT", path: "/cbt", Icon: FlaskConical, items: [] },
+    { id: "mock", label: "모의고사", path: "/mock", Icon: Timer, items: [] },
     { id: "wrong", label: "오답노트", path: "/wrong", Icon: ClipboardList, items: [{label: "복습할 오답", to: "/wrong"}, {label: "모든 오답", to: "/wrong?view=all"}, {label: "해결한 오답", to: "/wrong?view=resolved"}, {label: "반복해서 틀린 문제", to: "/wrong?view=repeat"}, {label: "오답 다시 풀기", to: "/practice?wrong=1"}] },
     { id: "records", label: "학습기록", path: "/records", Icon: Layers, items: [{label: "기록 개요", to: "/records"}, {label: "강의별 진도", to: "/records?view=progress"}, {label: "응시 이력·점수", to: "/records?view=attempts"}, {label: "취약점 분석", to: "/records?view=weakness"}, {label: "내 북마크", to: "/records?view=bookmarks"}] },
     { id: "review", label: "시험 범위·복습", path: "/guide", Icon: Target, items: [
@@ -93,12 +84,12 @@ export function SidebarNav() {
   return <nav className="sidebar-nav" aria-label="주요 메뉴">
     {groups.map(({id, label, path, Icon, items}) => <div className={`nav-group ${active === id ? "current-group" : ""}`} key={id}>
       <div className="nav-heading">
-        <Link className={`nav-parent ${active === id ? "active" : ""}`} to={path} onClick={() => setOpen((p) => ({...p, [id]: true}))}><Icon size={19} /><span>{label}</span>{id === "wrong" && profile.wrongNotes.some((w) => !w.resolved) && <span className="nav-count">{profile.wrongNotes.filter((w) => !w.resolved).length}</span>}</Link>
-        <button className="nav-toggle" aria-label={`${label} 세부 페이지 ${open[id] ? "접기" : "펼치기"}`} aria-expanded={!!open[id]} aria-controls={`nav-${id}`} onClick={() => setOpen((p) => ({...p, [id]: !p[id]}))}><ChevronDown size={17} /></button>
+        <Link className={`nav-parent ${active === id ? "active" : ""}`} to={path} aria-current={!items.length && active === id ? "page" : undefined} onClick={() => setOpen((p) => ({...p, [id]: true}))}><Icon size={19} /><span>{label}</span>{id === "wrong" && profile.wrongNotes.some((w) => !w.resolved) && <span className="nav-count">{profile.wrongNotes.filter((w) => !w.resolved).length}</span>}</Link>
+        {items.length > 0 && <button className="nav-toggle" aria-label={`${label} 세부 페이지 ${open[id] ? "접기" : "펼치기"}`} aria-expanded={!!open[id]} aria-controls={`nav-${id}`} onClick={() => setOpen((p) => ({...p, [id]: !p[id]}))}><ChevronDown size={17} /></button>}
       </div>
-      <div className="nav-children" id={`nav-${id}`} hidden={!open[id]}>
+      {items.length > 0 && <div className="nav-children" id={`nav-${id}`} hidden={!open[id]}>
         {items.map(renderItem)}
-      </div>
+      </div>}
     </div>)}
   </nav>;
 }

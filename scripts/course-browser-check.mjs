@@ -36,7 +36,7 @@ try{
   report.views.push({width,captures:25,noOverflow:true,zoomKeyboard:true,notebookFigures:17,progressPersisted:true});
   // All five rounds at phone and desktop sizes; two intermediate widths above
   // exercise every figure, notebook integration and native zoom behavior.
-  await page.goto(base+'#/mock');await page.getByRole('heading',{name:'수업 필기본 4개',exact:true}).waitFor();
+  await page.goto(base+'#/mock');await page.locator('.source-review:not([open]) > summary').click();await page.getByRole('heading',{name:'수업 필기본 4개',exact:true}).waitFor();
   assert.equal(await page.locator('.assessment-scope li').count(),4);
   assert.deepEqual(await page.locator('.catalog-links a[href^="#/mock/course-"]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),rounds.map(r=>'#/mock/'+r.id));
   await overflow('mock source list');
@@ -88,7 +88,7 @@ try{
    await page.reload();await page.getByRole('heading',{name:old.stem,exact:true}).waitFor();
    assert(await page.locator(`input[value="${old.correctId}"]`).isChecked());
    await page.getByRole('link',{name:'개념 적용 개정판 · 새 회차 선택 →',exact:true}).click();
-   await page.getByRole('heading',{name:'수업 필기본 4개',exact:true}).waitFor();
+   await page.locator('.source-review:not([open]) > summary').click();await page.getByRole('heading',{name:'수업 필기본 4개',exact:true}).waitFor();
    await page.locator('.course-concept-notice').waitFor();
    report.archive.push({width,id:old.id,originalAnswerAndReload:true,newEditionLink:true});
   }

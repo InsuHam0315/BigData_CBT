@@ -1,5 +1,6 @@
+import blueprints from "../src/content/blueprints.json";
 import { describe, it, expect } from "vitest";
-import { questions, questionMap, cases, blueprints } from "../src/content";
+import { questions, questionMap, cases } from "../src/content";
 import {
   grade,
   newDraft,

@@ -19,6 +19,8 @@ export function roundStartPath(roundId: string, fallback: AssessmentSection = 'c
 }
 
 export function assessmentEntryPath(section: Exclude<AssessmentSection, 'finals'>, roundId?: string, search = '') {
+  // Old case papers no longer have a start screen. Keep saved results readable.
+  if (roundId && /^mock-[1-5]$/.test(roundId)) return `/${section}`;
   if (roundId) return roundStartPath(roundId, section);
   // Both old concept links referred to the 19-page PDF. Preserve that source.
   return new URLSearchParams(search).get('scope') === 'concept' ? '/cbt' : `/${section}`;

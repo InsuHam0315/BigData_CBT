@@ -30,7 +30,9 @@ describe('separate CBT and mock source banks', () => {
     }
     expect(assessmentEntryPath('mock', undefined, '?scope=concept')).toBe('/cbt');
     expect(assessmentEntryPath('cbt', undefined, '?scope=concept')).toBe('/cbt');
-    expect(assessmentEntryPath('mock', 'mock-1')).toBe('/mock/mock-1');
+    for (const section of ['cbt','mock'] as const) {
+      for (let i=1; i<=5; i++) expect(assessmentEntryPath(section, `mock-${i}`)).toBe('/'+section);
+    }
     expect(assessmentEntryPath('cbt', 'not-a-round')).toBe('/cbt/not-a-round');
   });
   it('identifies saved editions by their questions without rewriting IDs or modes', () => {

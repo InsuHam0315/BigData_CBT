@@ -2738,7 +2738,15 @@ details summary:hover {
 @media(max-width:1100px) { .handout-layout { grid-template-columns:1fr; } .handout-toc { position:static; max-height:none; grid-row:1; } .handout-toc button { width:auto; display:inline-flex; margin:4px; } }
 @media(max-width:760px) { .handout-grid { grid-template-columns:1fr; } .handouts-announcement { align-items:flex-start; flex-direction:column; } .handout-card, .handout-main .panel, .handout-toc { padding:20px; } .handout-preview .section-title { align-items:flex-start; flex-direction:column; gap:12px; } .handout-actions a, .handout-actions .button { width:100%; } }
 
-.catalog-section + .catalog-section { margin-top: 18px; }
+.source-review { margin-top: 18px; padding-block: 0; }
+.source-review > summary { padding: 18px 0; color: var(--text); font-size: 1rem; font-weight: 700; }
+.source-review > summary::marker { color: var(--accent); }
+.source-review > summary span { margin-left: 12px; font-size: .85rem; color: var(--muted); font-weight: 400; }
+.source-review .catalog-section { border-top: 1px solid var(--line); padding: 18px 0; }
+.source-review .catalog-section h2 { font-size: 1rem; }
+@media (max-width: 650px) {
+  .source-review > summary span { display: block; margin: 3px 0 0; }
+}
 .whole-links { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
 .whole-links .button { flex-direction: column; gap: 3px; padding: 16px 6px; font-size: .88rem; }
 .whole-links strong { color: var(--accent); font-size: 1.16rem; }

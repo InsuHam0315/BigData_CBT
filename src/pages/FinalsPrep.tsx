@@ -114,24 +114,6 @@ export function FinalsPrep() {
       <div><h2>6주차 · 맵리듀스 프로그래밍</h2><p>실행 흐름, Combiner·Partitioner, 대표 패턴, 카운터, Summary</p></div>
       <Link className="button primary" to={webWeek06Path}><BookOpen size={16}/>6주차 강의자료·필기 열기</Link>
     </section>
-    <section>
-      <h2>3~6주차 종합 회차</h2>
-      <div className="final-round-grid">
-        {finalsPrepBlueprints.filter(item => item.caseIds.length === handoutPaths.length).map(item => <article className="panel" key={item.id}>
-          <h3>{item.title}</h3>
-          <p>{item.defaultCount}문항 · {item.id.endsWith("-practice") ? "시간 제한 없음" : item.defaultMinutes + "분"}</p>
-          <Link className="button" to={`${finalsPrepPath}/${item.id}`}>회차 선택 <ArrowRight size={16}/></Link>
-        </article>)}
-      </div>
-    </section>
-    <div className="actions">
-      <Link className="button" to={`${finalsPrepPath}/week03-practice`}>3주차 CBT 연습</Link>
-      <Link className="button" to={`${finalsPrepPath}/week03-mock`}>3주차 미니 모의고사</Link>
-      <Link className="button" to={`${finalsPrepPath}/weeks03-04-practice`}>3·4주차 종합 CBT</Link>
-      <Link className="button" to={`${finalsPrepPath}/weeks03-04-mock`}>3·4주차 종합 모의고사</Link>
-      <Link className="button" to={finalsPrepPath + "/weeks03-05-practice"}>3~5주차 종합 CBT</Link>
-      <Link className="button" to={finalsPrepPath + "/weeks03-05-mock"}>3~5주차 종합 모의고사</Link>
-    </div>
     <div className="actions"><Link className="button" to="/wrong">오답노트</Link><Link className="button" to="/records">학습기록</Link></div>
   </>;
 }

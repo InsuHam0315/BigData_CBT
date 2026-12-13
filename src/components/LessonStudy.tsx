@@ -92,7 +92,7 @@ export function LessonSelfChecks({ lesson }: { lesson: Lesson }) {
       <span className="eyebrow">RECALL & EXPLAIN</span>
       <span className="content-label">사이트 작성 · 자가 점검</span>
       <h3>답을 가리고 자가 점검</h3>
-      <p>자신의 말로 답한 뒤 정답과 이유를 펼쳐 비교하세요. 이해가 어려운 항목은 위 설명과 풀이를 다시 읽고 사례형 CBT로 확인합니다.</p>
+      <p>자신의 말로 답한 뒤 정답과 이유를 펼쳐 비교하세요. 이해가 어려운 항목은 위 설명과 풀이를 다시 읽고 전 범위 CBT로 확인합니다.</p>
       {lesson.selfChecks.map((item, i) => (
         <div key={item.question} className="self-check-item">
           <h3>{i + 1}. {item.question}</h3>

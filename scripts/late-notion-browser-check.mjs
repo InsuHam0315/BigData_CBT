@@ -34,6 +34,7 @@ try {
     await page.waitForURL("**/#/handouts/late-notion/NT5");
 
     await page.goto(base + "#/cbt");
+    await page.locator(".source-review:not([open]) > summary").click();
     await page.getByRole("main").getByRole("link", { name: /노션 CBT/ }).click();
     await page.getByRole("main").getByRole("heading", { name: "노션 CBT", exact: true }).waitFor();
     assert.equal(await page.locator(".final-round-grid article").count(), 4);

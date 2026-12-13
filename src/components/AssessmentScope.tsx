@@ -9,6 +9,6 @@ export function AssessmentScope({section}: {section: Exclude<AssessmentSection, 
       <ul>{handouts.map(d => <li key={d.id}>{d.filename}</li>)}</ul>
       <p>4개 자료의 전체 내용을 매 회차에 섞었습니다. 5회 × 40문항, 교수님 강조 개념은 매회 25문항입니다. 문항별 답안 확인으로 정답·해설을 보고, 전체 제출로 점수와 오답을 기록합니다.</p>
     </>}
-    <Link to={section === 'cbt' ? '/mock' : '/cbt'}>{section === 'cbt' ? '다른 자료로 공부하기 · 필기본 4개 모의고사 →' : '다른 자료로 공부하기 · 빅데이터1-3장.pdf CBT →'}</Link>
+    <Link to={section === 'cbt' ? '/mock?review=1' : '/cbt?review=1'}>{section === 'cbt' ? '다른 자료로 공부하기 · 필기본 4개 모의고사 →' : '다른 자료로 공부하기 · 빅데이터1-3장.pdf CBT →'}</Link>
   </section>;
 }

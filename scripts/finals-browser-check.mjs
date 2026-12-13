@@ -109,7 +109,9 @@ try {
     await page.waitForURL("**/#/handouts/web-week-06");
     await page.goto(base + "#/finals");
     await page.getByRole("link",{name:"6주차 강의자료·필기 열기",exact:true}).waitFor();
-    await page.getByRole("article").filter({hasText:"3~6주차 종합 모의고사"}).getByRole("link",{name:"회차 선택"}).click();
+    await page.getByRole("main").getByRole("link",{name:/전 범위 종합 모의고사/}).click();
+    await page.locator(".source-review:not([open]) > summary").click();
+    await page.getByRole("link",{name:/3~6주차 종합 모의고사/}).click();
     await page.getByRole("heading",{name:/4지선다 32문항.*48분/}).waitFor();
     await page.getByRole("button",{name:"모의고사 시작",exact:true}).click();
     for (const week of ["03", "04", "05", "06"]) {

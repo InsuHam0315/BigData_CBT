@@ -39,7 +39,9 @@ try{
    await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
   }
   for(const toggle of await page.locator('.nav-toggle').all())if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
-  assert.equal(await page.locator('.nav-toggle[aria-expanded=true]').count(),11);
+  assert.equal(await page.locator('.nav-toggle[aria-expanded=true]').count(),9);
+  assert.equal(await page.locator('.sidebar-nav a[href="#/cbt"], .sidebar-nav a[href="#/mock"]').count(),2);
+  assert.equal(await page.locator('.sidebar-nav a[href^="#/cbt/"], .sidebar-nav a[href^="#/mock/"], .sidebar-nav a[href^="#/finals/"]').count(),0);
   const paths=await page.locator('.sidebar-nav a').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.getAttribute('href')))]);
   let maximum=0;
   for(const path of paths){

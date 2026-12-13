@@ -1,3 +1,4 @@
+import blueprints from "../src/content/blueprints.json";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { z } from "zod";
@@ -7,7 +8,6 @@ import {
   lessons,
   cases,
   questions,
-  blueprints,
   caseMap,
   lessonMap,
   sourceMap,
