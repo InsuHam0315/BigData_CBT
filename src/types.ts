@@ -202,6 +202,7 @@ export interface Owned {
 export interface ExamDraft extends Owned {
   id: string;
   mode: "practice" | "exam";
+  feedbackMode?: "per-question" | "after-submit";
   title: string;
   questionIds: string[];
   choiceOrders: Record<string, string[]>;

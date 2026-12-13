@@ -9,6 +9,7 @@ import { assessmentCatalog } from '../catalog';
 import { Heading } from '../components/UI';
 import { AssessmentScope } from '../components/AssessmentScope';
 import { useStudy } from '../context';
+import { webFinalsPath } from '../content/web-finals';
 
 function Catalog({section}: {section: "cbt" | "mock"}) {
   const { profile } = useStudy();
@@ -19,6 +20,11 @@ function Catalog({section}: {section: "cbt" | "mock"}) {
     <Heading eyebrow="기말고사 대비" title={practice ? "CBT" : "모의고사"}
       description={practice ? "시간 제한 없이 풀고 문제마다 정답과 해설을 확인하세요." : "제한 시간 안에 풀고 제출하면 점수와 오답이 기록됩니다."}/>
     {profile.draft && <div className="notice">{profile.draft.title} 풀이 중 · <Link to="/quiz">이어서 풀기 →</Link></div>}
+    {practice && <section className="panel catalog-section">
+      <h2>기말고사 CBT</h2>
+      <p>웹사이트 1~6주차 · 20문항씩 3회차</p>
+      <Link className="button primary" to={webFinalsPath}>기말고사 CBT 회차 선택 →</Link>
+    </section>}
     <section className="panel catalog-section whole-catalog">
       <h2>전 범위 종합 {practice ? "CBT" : "모의고사"} · {whole.length}회</h2>
       <p>{whole[0].description} CBT와 모의고사 10회에 같은 문항은 없습니다.</p>

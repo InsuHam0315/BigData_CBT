@@ -1753,12 +1753,26 @@ details summary:hover {
 }
 .question-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 10px;
   margin: 25px 0;
 }
 .question-actions button {
   font-size: 15px;
+}
+.finals-feedback {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.finals-feedback .check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.finals-feedback p {
+  margin: 3px 0 16px 24px;
 }
 .prev-next {
   display: flex;

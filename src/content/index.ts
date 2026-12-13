@@ -12,6 +12,7 @@ export * from './course';
 import {lateNotionSources, lateNotionTopics, lateNotionLessons, lateNotionCases, lateNotionQuestions, lateNotionBlueprints} from './late-notion';
 export * from './late-notion';
 import { finalsPrepTopics, finalsPrepLessons, finalsPrepCases, finalsPrepQuestions, finalsPrepBlueprints, finalsPrepSources } from './finals-prep';
+import { makeWebFinalsQuestions, webFinalsRounds } from "./web-finals";
 import type {
   Source,
   Topic,
@@ -28,7 +29,7 @@ export const questions = questionData as Question[];
 export const allLessons = [...courseLessons,...finalLessons, ...lateNotionLessons, ...finalsPrepLessons, ...lessons];
 export const allCases = [...courseCases,...finalCases, ...lateNotionCases, ...finalsPrepCases, ...cases];
 export const comprehensiveQuestions = makeComprehensiveQuestions(allLessons);
-export const allQuestions = [...courseQuestions,...finalQuestions, ...lateNotionQuestions, ...finalsPrepQuestions, ...questions, ...comprehensiveQuestions];
+export const allQuestions = [...courseQuestions,...finalQuestions, ...lateNotionQuestions, ...finalsPrepQuestions, ...questions, ...comprehensiveQuestions, ...makeWebFinalsQuestions(allLessons)];
 // Archived IDs stay available to saved drafts, results, bookmarks and backups.
 // New chapter/case practice uses allQuestions and never reintroduces old items.
 export const reviewQuestions = [...allQuestions, ...archivedFinalQuestions, ...archivedCourseQuestions];
@@ -48,7 +49,7 @@ export const comprehensiveBlueprints: ComprehensiveRound[] = Object.entries(pape
     questionIds, defaultCount: questionIds.length, defaultMinutes: 60,
   };
 });
-export const allBlueprints = [...comprehensiveBlueprints,...courseBlueprints,...finalBlueprints, ...lateNotionBlueprints, ...finalsPrepBlueprints];
+export const allBlueprints = [...comprehensiveBlueprints,...courseBlueprints,...finalBlueprints, ...lateNotionBlueprints, ...finalsPrepBlueprints, ...webFinalsRounds];
 export const lessonMap = Object.fromEntries(allLessons.map((l) => [l.id, l]));
 export const caseMap = Object.fromEntries(allCases.map((c) => [c.id, c]));
 export const sourceMap = Object.fromEntries([...sources,...finalSources,...courseSources,...lateNotionSources,...finalsPrepSources].map((s) => [s.id, s]));

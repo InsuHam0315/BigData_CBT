@@ -4,9 +4,11 @@ import { BookOpen, Check, ChevronDown, CircleUserRound, ClipboardList, FlaskConi
 import { chapterLessons as lessons, chapters as topics, chapterUnit } from "../content/chapters";
 import { useStudy } from "../context";
 import { finalsPrepPath } from "../content/finals-prep";
+import { isWebFinalsQuestion, webFinalsPath } from "../content/web-finals";
 type Item = { label: string; to: string; completed?: boolean };
 function current(to: string, path: string, search: string) {
   const [target, query = ""] = to.split("?");
+  if (target === webFinalsPath) return path === target || path.startsWith(target + "/");
   if (target === "/lessons") {
     if(path!=="/lessons" && path!=="/notebook")return false;
     const params=new URLSearchParams(search);
@@ -36,7 +38,7 @@ export function SidebarNav() {
       {label:"모든 장 Summary",to:"/lessons?view=summary"},
     ] },
     { id: "handouts", label: "수업 필기자료", path: "/handouts", Icon: FileText, items: [] },
-    { id: "cbt", label: "CBT", path: "/cbt", Icon: FlaskConical, items: [] },
+    { id: "cbt", label: "CBT", path: "/cbt", Icon: FlaskConical, items: [{ label: "기말고사 CBT", to: webFinalsPath }] },
     { id: "mock", label: "모의고사", path: "/mock", Icon: Timer, items: [] },
     { id: "wrong", label: "오답노트", path: "/wrong", Icon: ClipboardList, items: [{label: "복습할 오답", to: "/wrong"}, {label: "모든 오답", to: "/wrong?view=all"}, {label: "해결한 오답", to: "/wrong?view=resolved"}, {label: "반복해서 틀린 문제", to: "/wrong?view=repeat"}, {label: "오답 다시 풀기", to: "/practice?wrong=1"}] },
     { id: "records", label: "학습기록", path: "/records", Icon: Layers, items: [{label: "기록 개요", to: "/records"}, {label: "단원별 진도", to: "/records?view=progress"}, {label: "응시 이력·점수", to: "/records?view=attempts"}, {label: "취약점 분석", to: "/records?view=weakness"}, {label: "내 북마크", to: "/records?view=bookmarks"}] },
@@ -69,9 +71,13 @@ export function SidebarNav() {
     });
     return () => cancelAnimationFrame(frame);
   }, [location.pathname, location.search]);
-  const renderItem = (item: Item) => <Link key={item.to} to={item.to} className={`nav-child ${current(item.to, location.pathname, location.search) ? "active" : ""}`} aria-current={current(item.to, location.pathname, location.search) ? "page" : undefined}>
-    <span>{item.label}</span>{item.completed && <Check size={13} aria-label="읽기 완료" />}
-  </Link>;
+  const renderItem = (item: Item) => {
+    const selected = current(item.to, path, location.search) ||
+      (item.to === webFinalsPath && path === "/quiz" && isWebFinalsQuestion(profile.draft?.questionIds[0] ?? ""));
+    return <Link key={item.to} to={item.to} className={`nav-child ${selected ? "active" : ""}`} aria-current={selected ? "page" : undefined}>
+      <span>{item.label}</span>{item.completed && <Check size={13} aria-label="읽기 완료" />}
+    </Link>;
+  };
   return <nav className="sidebar-nav" aria-label="주요 메뉴">
     {groups.map(({id, label, path, Icon, items}) => <div className={`nav-group ${active === id ? "current-group" : ""}`} key={id}>
       <div className="nav-heading">

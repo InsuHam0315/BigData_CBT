@@ -5,6 +5,7 @@ import { WebWeek04 } from "./pages/WebWeek04";
 import { WebWeek05 } from "./pages/WebWeek05";
 import { WebWeek06 } from "./pages/WebWeek06";
 import { FinalsPrep } from "./pages/FinalsPrep";
+import { WebFinals } from "./pages/WebFinals";
 import { Heading } from "./components/UI";
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
@@ -223,6 +224,7 @@ function Shell() {
               path="/reading"
               element={<Reading key={location.search} />}
             />
+            <Route path="/cbt/finals/:number?" element={<WebFinals key={session.userId + location.pathname}/>} />
             <Route
               path="/cbt/:roundId?"
               element={

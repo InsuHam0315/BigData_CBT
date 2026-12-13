@@ -419,6 +419,7 @@ const draftSchema = z
     ...owned,
     id,
     mode: z.enum(["practice", "exam"]),
+    feedbackMode: z.enum(["per-question", "after-submit"]).optional(),
     title: z.string().max(200),
     questionIds: z.array(id).max(300),
     choiceOrders: z.record(z.string(), z.array(id).max(8)),

@@ -35,7 +35,8 @@ import {SourceFigure} from '../components/SourceFigure';
 import {TeacherBadge} from '../components/ChapterSummary';
 import {QuestionExhibit} from '../components/QuestionExhibit';
 import {isFinalsPrepQuestion} from '../content/finals-prep';
-export const isCompactQuestion=(id:string)=>id.startsWith("X-")||isFinalQuestion(id)||isCourseQuestion(id)||isLateNotionQuestion(id)||isFinalsPrepQuestion(id);
+import { isWebFinalsQuestion, webFinalsPath } from "../content/web-finals";
+export const isCompactQuestion=(id:string)=>id.startsWith("X-")||isFinalQuestion(id)||isCourseQuestion(id)||isLateNotionQuestion(id)||isFinalsPrepQuestion(id)||isWebFinalsQuestion(id);
 export function answerText(q: Question, value: string | undefined) {
   return !value?.trim()
     ? "미응답"
@@ -92,7 +93,7 @@ export function Explanation({ q, answer, result }: { q: Question; answer?: strin
         연결 강의 · {chapterUnit(unitForQuestion(q))?.title ?? lessonMap[q.lessonId].title}
         <ArrowRight size={14} />
       </Link>
-      {q.webSection && <p className="source-page">웹 교안 근거 · 4주차 {q.webSection}절</p>}
+      {q.webSection && <p className="source-page">웹 교안 근거 · <Link to="/handouts/web-week-04">4주차 {q.webSection}절</Link></p>}
       {q.sources.length > 0 && <Sources refs={q.sources} />}
     </div>
   );
@@ -145,7 +146,7 @@ export function Quiz() {
   const q = questionMap[draft.questionIds[draft.index]],
     data = caseMap[q.caseId],
     answer = draft.answers[q.id] ?? "",
-    checked = draft.checked.includes(q.id),
+    checked = draft.feedbackMode !== "after-submit" && draft.checked.includes(q.id),
     result = checked ? grade(q, answer, draft.selfGrades[q.id]) : null,
     remaining =
       draft.endsAt === null
@@ -167,12 +168,16 @@ export function Quiz() {
   const answered = draft.questionIds.filter((id) =>
     draft.answers[id]?.trim(),
   ).length;
+  const webFinals = isWebFinalsQuestion(q.id);
+  const afterSubmit = draft.feedbackMode === "after-submit";
   return (
     <>
       <div className="quiz-header">
         <div>
           <span className="eyebrow">
-            {draft.mode === "exam"
+            {webFinals
+              ? afterSubmit ? "전체 제출 후 정답 공개" : "문항별 답안 확인 가능"
+              : draft.mode === "exam"
               ? "EXAM MODE · 문항별 답안 확인 가능"
               : "PRACTICE MODE · 확인 후 해설 공개"}
           </span>
@@ -230,7 +235,7 @@ export function Quiz() {
           <h3>문제 번호</h3>
           <div className="palette">
             {draft.questionIds.map((id,i)=>{
-              const verdict=draft.checked.includes(id)?grade(questionMap[id],draft.answers[id],draft.selfGrades[id]):null;
+              const verdict=!afterSubmit&&draft.checked.includes(id)?grade(questionMap[id],draft.answers[id],draft.selfGrades[id]):null;
               const status=verdict===false?'오답':verdict===true?'정답':draft.answers[id]?.trim()?'응답':'미응답';
               return <button key={id} aria-label={`${i+1}번 ${status}${draft.reviewed.includes(id)?' 검토':''}`} aria-current={draft.index===i?'step':undefined}
                 className={`${draft.answers[id]?.trim()?'answered':''} ${verdict===false?'is-incorrect':verdict===true?'is-correct':''} ${draft.reviewed.includes(id)?'reviewed':''} ${i===draft.index?'current':''}`}
@@ -346,7 +351,7 @@ export function Quiz() {
                   ? "검토 표시 해제"
                   : "나중에 검토"}
               </button>
-                <button
+              {!afterSubmit && <button
                   className="primary"
                   disabled={!answer.trim()}
                   onClick={() =>
@@ -357,7 +362,9 @@ export function Quiz() {
                 >
                   답안 확인
                   <Check size={16} />
-                </button>
+                </button>}
+              {webFinals && <button className={afterSubmit ? "primary" : ""} disabled={submitting.current}
+                onClick={()=>void finish(false)}>전체 제출 및 정답 보기</button>}
             </div>
             {checked && (
               <>
@@ -422,6 +429,7 @@ export function Results() {
   }) ?? blueprints.find(b => a.title.startsWith(b.title));
   const section = questionSection(a.questionIds) ?? (a.mode === "exam" ? "mock" : "cbt");
   const lateNotion = a.questionIds.length > 0 && a.questionIds.every(isLateNotionQuestion);
+  const webFinals = a.questionIds.length > 0 && a.questionIds.every(isWebFinalsQuestion);
   return (
     <>
       <Heading
@@ -458,8 +466,8 @@ export function Results() {
         <Link className="button" to="/records">
           내 기록
         </Link>
-        <Link className="button primary" to={lateNotion ? "/cbt/late-notion" : section==="finals" ? "/" : `/${section}`}>
-          {lateNotion ? "노션 CBT 회차 선택" : section === "finals" ? "학습 대시보드" : section === "cbt" ? "CBT 회차 선택" : "모의고사 회차 선택"}
+        <Link className="button primary" to={webFinals ? webFinalsPath : lateNotion ? "/cbt/late-notion" : section==="finals" ? "/" : `/${section}`}>
+          {webFinals ? "기말고사 CBT 회차 선택" : lateNotion ? "노션 CBT 회차 선택" : section === "finals" ? "학습 대시보드" : section === "cbt" ? "CBT 회차 선택" : "모의고사 회차 선택"}
         </Link>
         {round && <Link className="button" to={roundStartPath(round.id, section)}>같은 회차 다시 풀기</Link>}
       </div>
