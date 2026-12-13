@@ -97,7 +97,7 @@ try{
   await page.getByRole('button',{name:'답안 확인',exact:true}).click();
   await page.locator('.choice-correct').waitFor();
   await page.getByRole('link',{name:'개념 적용판 새 회차 선택 →',exact:true}).click();
-  await page.locator('.source-review:not([open]) > summary').click();await page.getByRole('heading',{name:'1~3장 보충 강의',exact:true}).waitFor();
+  await page.locator('.source-review[open]').waitFor();await page.getByRole('heading',{name:'1~3장 보충 강의',exact:true}).waitFor();
   console.log(`Verified ${width}px archived question: original wording + answer retained`);
   await ctx.close();
  }

@@ -40,6 +40,7 @@ function Catalog({section}: {section: "cbt" | "mock"}) {
         <div className="section-title"><h2>{group.title}</h2>
           {group.title === "노션 강의자료" && <Link to="/cbt/late-notion">노션 CBT 전체 →</Link>}
         </div>
+        {group.title === "수업 필기본 4개" && <p className="course-concept-notice">개념 이해·적용 개정판 · 필기본의 표와 원본 차트를 보고 조건을 해석합니다.</p>}
         <div className="catalog-links">{group.items.map(item =>
           <Link className="button" to={item.to} key={item.to}>{item.label} <small>{item.count}문항</small></Link>
         )}</div>

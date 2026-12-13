@@ -267,8 +267,8 @@ export function Quiz() {
               {!!q.highlightIds?.length&&<TeacherBadge/>}
             </div>
             <h2 ref={questionHeading} tabIndex={-1} className="question-heading">{q.stem}</h2>
-            {/^F\d{2}Q\d{2}$/.test(q.id)&&<div className="notice"><p>개정 전 문제입니다. 저장된 답안을 위해 당시 내용을 유지합니다.</p><Link className="button" to="/cbt">개념 적용판 새 회차 선택 →</Link></div>}
-            {/^C26R\d{2}Q\d{2}$/.test(q.id)&&<div className="notice"><p>PDF 4개 범위의 개정 전 문제입니다. 저장된 답안과 오답 기록을 위해 당시 내용을 유지합니다.</p><Link className="button" to="/mock">개념 적용 개정판 · 새 회차 선택 →</Link></div>}
+            {/^F\d{2}Q\d{2}$/.test(q.id)&&<div className="notice"><p>개정 전 문제입니다. 저장된 답안을 위해 당시 내용을 유지합니다.</p><Link className="button" to="/cbt?review=1">개념 적용판 새 회차 선택 →</Link></div>}
+            {/^C26R\d{2}Q\d{2}$/.test(q.id)&&<div className="notice"><p>PDF 4개 범위의 개정 전 문제입니다. 저장된 답안과 오답 기록을 위해 당시 내용을 유지합니다.</p><Link className="button" to="/mock?review=1">개념 적용 개정판 · 새 회차 선택 →</Link></div>}
             <QuestionExhibit q={q}/>
             {q.figureIds?.map(id=><SourceFigure key={id} id={id} mode="question"/>)}
             {q.kind === "choice" ? (

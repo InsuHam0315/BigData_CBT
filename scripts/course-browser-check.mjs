@@ -88,7 +88,7 @@ try{
    await page.reload();await page.getByRole('heading',{name:old.stem,exact:true}).waitFor();
    assert(await page.locator(`input[value="${old.correctId}"]`).isChecked());
    await page.getByRole('link',{name:'개념 적용 개정판 · 새 회차 선택 →',exact:true}).click();
-   await page.locator('.source-review:not([open]) > summary').click();await page.getByRole('heading',{name:'수업 필기본 4개',exact:true}).waitFor();
+   await page.locator('.source-review[open]').waitFor();await page.getByRole('heading',{name:'수업 필기본 4개',exact:true}).waitFor();
    await page.locator('.course-concept-notice').waitFor();
    report.archive.push({width,id:old.id,originalAnswerAndReload:true,newEditionLink:true});
   }
