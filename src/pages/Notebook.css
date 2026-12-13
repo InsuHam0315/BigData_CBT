@@ -117,3 +117,37 @@
  .notebook-page .chapter-summary { box-shadow: none; }
  .notebook-page .teacher-term,.notebook-page .teacher-badge { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+.notebook-index-tools,.note-legend { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin:18px 0; }
+.note-legend { color:var(--muted); font-size:.85rem; }
+.note-legend .teacher-badge,.note-legend .focus-badge { margin:0 4px 0 0; }
+.notebook-index-tools .chapter-search { display:flex; max-width:none; margin:0; }
+.notebook-page { --focus-ink:#69e3d6; --focus-fill:rgba(48,211,193,.21); }
+:root[data-theme="light"] .notebook-page { --focus-ink:#006559; --focus-fill:#bcf2e7; }
+.focus-badge { display:inline-flex; align-items:center; gap:4px; font-size:.7rem; font-weight:700; background:var(--focus-fill); color:var(--focus-ink); border:1px solid color-mix(in srgb,var(--focus-ink) 38%,transparent); border-radius:5px; padding:1px 6px; line-height:1.7; margin-left:8px; vertical-align:middle; white-space:nowrap; }
+.focus-entry .note-definition strong,.focus-entry figcaption strong,.focus-entry dt { background:linear-gradient(transparent 48%,var(--focus-fill) 48%,var(--focus-fill) 95%,transparent 95%); }
+.notebook-chapter-title { position:relative; padding-right:48px; }
+.notebook-chapter-title .bookmark { position:absolute; right:0; top:0; }
+.note-primer { margin:0 0 16px; }
+.note-primer p { margin:0 0 12px; }
+.note-primer .prerequisite-links { margin:6px 0; font-size:.87rem; }
+.note-detail { padding-left:1.25em; line-height:1.9; }
+.note-detail li+li { margin-top:10px; }
+.note-more { border-left:3px solid var(--line-strong); padding:10px 16px; margin:16px 0 26px; background:var(--surface-alt); border-radius:0 10px 10px 0; }
+.note-more > summary,.note-toc-unit summary { cursor:pointer; font-size:.91rem; font-weight:650; }
+.note-more .notebook-section { margin:14px 0; }
+.notebook-toc .note-toc-unit { padding:8px 0; border-bottom:1px solid var(--line); }
+.note-toc-unit button { display:block; text-align:left; font-size:.82rem; border:0; background:none; padding:4px; min-height:32px; width:100%; white-space:normal; }
+.note-toc-unit summary,.note-toc-unit details button { font-size:.77rem; font-weight:500; color:var(--muted); padding:4px; }
+.note-toc-unit button:hover,.note-toc-unit summary:hover { color:var(--accent); }
+.notebook-chapter [id] { scroll-margin-top:100px; }
+.notebook-chapter .lesson-summary { padding:14px 18px; margin:22px 0; }
+.notebook-chapter .lesson-check { margin:20px 0; }
+@media(max-width:600px){
+ .notebook-chapter .lesson-additional,.notebook-chapter .worked-example,.notebook-chapter .worked-solution,.notebook-chapter .note-more { padding:10px; }
+ .notebook-chapter .note-more .notebook-section>h3 { font-size:1rem; }
+}
+@media print {
+ .notebook-page .focus-badge,.notebook-page .focus-entry { --focus-ink:#006559; --focus-fill:#bcf2e7; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+ .notebook-page button,.notebook-page .actions,.notebook-page .chapter-unit-progress,.notebook-page .bookmark { display:none !important; }
+}

@@ -13,7 +13,8 @@ try {
     await main.getByRole('heading',{name:/중간부터 기말까지/}).waitFor();
     const nav = page.locator('.sidebar-nav');
     assert(!/보관함|이전 자료/.test(await nav.textContent()));
-    await main.getByRole('link',{name:"핵심 필기",exact:true}).click();
+    await main.getByRole('link',{name:"5주차 첨부 · 머신러닝",exact:true}).click();
+    await page.locator("#NTML").getByRole("link",{name:/관련 수업 필기/}).click();
     await page.waitForURL('**/#/handouts/late-notion/NTML');
     await main.getByRole('heading',{name:/5주차 첨부 · 빅데이터 분석과 머신러닝/}).waitFor();
     assert.equal(await main.locator('a[href*=".pdf"]').count(),0);

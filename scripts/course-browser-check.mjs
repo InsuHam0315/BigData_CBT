@@ -17,7 +17,7 @@ try{
  for(const width of [320,390,768,1440]){
   const context=await browser.newContext({viewport:{width,height:1000},reducedMotion:'reduce'}),page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));
   const overflow=async label=>{await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const extra=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert(extra<=1,`${width} ${label}: ${extra}px overflow`);};
-  await page.goto(base+'#/');await page.getByRole('heading',{name:/중간부터 기말까지/}).waitFor();assert.equal(await page.locator('.course-document-grid .chapter-card').count(),6);await overflow('home');
+  await page.goto(base+'#/');await page.getByRole('heading',{name:/중간부터 기말까지/}).waitFor();assert.equal(await page.locator('.course-document-grid .chapter-card').count(),3);await overflow('home');
   await page.goto(base+'#/figures');await page.locator('.figure-gallery').waitFor();assert.equal(await page.locator('.figure-card').count(),25);await overflow('gallery');
   for(const f of figures){
    await page.goto(base+'#/figures/'+f.id);await page.locator('h1').filter({hasText:f.title}).waitFor();

@@ -6,7 +6,7 @@ import { textbookRoutes, type ChapterLesson } from "../content/chapters";
 import { codeExamples } from "../content/chapter-code";
 import summaries from "../content/final/chapter-summaries.json";
 import { ChapterSummary } from "./ChapterSummary";
-import { Code, SourceLine } from "./Materials";
+import { Code, SourceLine, formatPages } from "./Materials";
 import { BookmarkButton } from "./UI";
 import { RelatedHandouts } from "../pages/Handouts";
 
@@ -32,13 +32,20 @@ export function TextbookLinks({unit}: {unit:string}) {
   </details>;
 }
 
-export function ChapterSection({section:s,index,lessonId}: {section:ChapterLesson["sections"][number];index:number;lessonId:string}) {
+export function ChapterSection({section:s,index,lessonId,children,expanded}: {
+  section:ChapterLesson["sections"][number]; index:number; lessonId:string;
+  children:React.ReactNode; expanded:boolean
+}) {
   const example=s.anchor && codeExamples[s.anchor];
-  return <section className="lesson-body-section source-section" id={s.anchor ?? `${lessonId}-section-${index}`}>
-    <span className="content-label">원자료 기반 설명</span>
+  const ref=s.source.sourceId;
+  const path=ref.startsWith("W")?"/handouts/web-week-"+ref.slice(1):
+    ref.startsWith("NT")?"/handouts/late-notion/"+(ref==="NTR"?"NTS":ref):null;
+  const body=<ul className="note-detail">{s.body.map((text,i)=><li key={i}>{text}</li>)}</ul>;
+  return <section className="notebook-section lesson-body-section" id={s.anchor ?? lessonId+"-section-"+index}>
     <h3>{s.heading}</h3>
-    {s.webSection ? <p className="source-page"><Link to="/handouts/web-week-04">웹 교안 · 4주차 {s.webSection}절 ↗</Link></p> : <SourceLine source={s.source}/>}
-    {s.body.map((p,j)=><p key={j}>{p}</p>)}
+    {path?<p className="source-page"><Link to={path}>{ref.startsWith("W")?Number(ref.slice(1))+"주차 웹 교안":ref==="NTR"?"노션 RDD 별첨":"노션 자료"} {s.webSection?s.webSection+"절":"p"+formatPages(s.source.pages)} ↗</Link></p>:<SourceLine source={s.source}/>}
+    {children}
+    {!s.pairs&&(ref==="FINAL19"?<details className="note-more" open={expanded||undefined}><summary>교재 예시와 상세 필기</summary>{body}</details>:body)}
     {example && <details className="final-code"><summary>교재 코드 읽기 · p{example.page}</summary><Code code={example.code}/><p>{example.note}</p></details>}
   </section>;
 }
@@ -65,7 +72,7 @@ export function GuidedExample({lesson}: {lesson:ChapterLesson}) {
       <div className="table-scroll"><table><thead><tr>{sample.columns.map(c=><th scope="col" key={c}>{c}</th>)}</tr></thead>
       <tbody>{sample.rows.map((row,i)=><tr key={i}>{row.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table></div>
       <div className="worked-solution"><h3>풀이</h3><p>{sample.takeaway}</p></div>
-      <Link className="button" to={`/practice?unit=${id}`}>이 단원 확인 문제 →</Link>
+
     </section>
   </details>;
 }

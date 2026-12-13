@@ -44,8 +44,8 @@ try{
   await page.getByRole('heading',{name:'빅데이터환경 개요',exact:true}).waitFor();
   assert.equal(await page.getByLabel('PDF 쪽',{exact:true}).inputValue(),'2');
   const finalsLinks=page.getByRole('navigation',{name:'기말고사 자료 바로가기',exact:true});
-  assert(await finalsLinks.getByRole('link',{name:'기말고사 학습실',exact:true}).isVisible());
-  if(width>760)assert(await page.getByRole('navigation',{name:'주요 메뉴',exact:true}).getByRole('link',{name:'5주차 첨부 · 빅데이터 분석과 머신러닝',exact:true}).isVisible());
+  assert(await finalsLinks.getByRole('link',{name:'학습 대시보드',exact:true}).isVisible());
+  assert.equal(await page.locator('.sidebar-nav a[href="#/handouts"]').count(),1);
   await finalsLinks.getByRole('link',{name:'5주차 웹 교안',exact:true}).click();
   await page.getByRole('heading',{name:'Hadoop Streaming으로 WordCount 실행',exact:true}).waitFor();
   await page.goto(base+'#/handouts');

@@ -458,8 +458,8 @@ export function Results() {
         <Link className="button" to="/records">
           내 기록
         </Link>
-        <Link className="button primary" to={lateNotion ? "/cbt/late-notion" : `/${section}`}>
-          {lateNotion ? "노션 CBT 회차 선택" : section === "finals" ? "기말고사 학습실" : section === "cbt" ? "CBT 회차 선택" : "모의고사 회차 선택"}
+        <Link className="button primary" to={lateNotion ? "/cbt/late-notion" : section==="finals" ? "/" : `/${section}`}>
+          {lateNotion ? "노션 CBT 회차 선택" : section === "finals" ? "학습 대시보드" : section === "cbt" ? "CBT 회차 선택" : "모의고사 회차 선택"}
         </Link>
         {round && <Link className="button" to={roundStartPath(round.id, section)}>같은 회차 다시 풀기</Link>}
       </div>

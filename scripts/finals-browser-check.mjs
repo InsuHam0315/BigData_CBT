@@ -10,8 +10,10 @@ try {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(base + "#/");
-    await page.getByRole("main").getByRole("link", {name:/기말고사 학습실/}).click();
-    await page.getByRole("heading", {name:"기말고사 학습실",exact:true}).waitFor();
+    await page.getByRole("heading", {name:"기말고사 대비",exact:true}).waitFor();
+    assert.equal(await page.locator("#nav-home").count(),0);
+    await page.goto(base+"#/finals");
+    await page.waitForURL("**/#/");
     await page.getByRole("link", {name:"3주차 강의자료·필기 열기"}).click();
     await page.getByRole("heading", {name:"Summary · 핵심 필기"}).waitFor();
     await page.getByRole("button", {name:"읽기 완료",exact:true}).click();

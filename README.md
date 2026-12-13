@@ -2,7 +2,7 @@
 
 [공개 학습실](https://insuham0315.github.io/BigData_CBT/)
 
-중간고사부터 기말고사까지 [장별 강의](https://insuham0315.github.io/BigData_CBT/#/lessons)와 [필기용 핵심노트](https://insuham0315.github.io/BigData_CBT/#/notebook)를 같은 A~L 12개 장, 41개 단원 순서로 공부할 수 있습니다. 각 단원에서 강의와 필기를 오갈 수 있고 [모든 장 Summary](https://insuham0315.github.io/BigData_CBT/#/notebook?view=summary)에서 핵심 문장을 모아 볼 수 있습니다.
+[장별 핵심노트](https://insuham0315.github.io/BigData_CBT/#/lessons)는 중간부터 기말까지 A~L 12개 장, 41개 단원으로 구성됩니다. 각 단원에서 핵심 필기, 상세 설명과 코드, 차트와 예제, 자가 점검을 함께 볼 수 있습니다. [모든 장 Summary](https://insuham0315.github.io/BigData_CBT/#/lessons?view=summary)에서 교수님이 형광펜으로 표시한 내용과 추천 핵심을 각각 골라 볼 수 있습니다. 홈 대시보드의 기말고사 대비 영역에서 주차별 자료와 복습으로 바로 이동합니다.
 
 - [CBT](https://insuham0315.github.io/BigData_CBT/#/cbt)와 [모의고사](https://insuham0315.github.io/BigData_CBT/#/mock)의 전 범위 회차는 각각 5회입니다. 매회 28개 주제를 다루는 4지선다 40문항이며, 10회 전체에서 중복 없이 400문항을 풉니다. CBT는 시간 제한이 없고 모의고사는 60분입니다.
 - 왼쪽의 CBT와 모의고사를 누르면 전 범위 5회가 바로 보입니다. 하단의 ‘자료별 복습’을 펼쳐 웹 교안과 노션, 보충 강의 또는 필기본을 선택할 수 있습니다. 기존 사례형 회차 링크는 각 목록으로 연결되며 응시 기록과 오답은 유지됩니다.

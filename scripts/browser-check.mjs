@@ -39,14 +39,14 @@ try{
    await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
   }
   for(const toggle of await page.locator('.nav-toggle').all())if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
-  assert.equal(await page.locator('.nav-toggle[aria-expanded=true]').count(),9);
+  assert.equal(await page.locator('.nav-toggle[aria-expanded=true]').count(),5);
   assert.equal(await page.locator('.sidebar-nav a[href="#/cbt"], .sidebar-nav a[href="#/mock"]').count(),2);
   assert.equal(await page.locator('.sidebar-nav a[href^="#/cbt/"], .sidebar-nav a[href^="#/mock/"], .sidebar-nav a[href^="#/finals/"]').count(),0);
   const paths=await page.locator('.sidebar-nav a').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.getAttribute('href')))]);
   let maximum=0;
   for(const path of paths){
    await page.goto(base+path);await page.getByRole('main').waitFor();
-   if(path.startsWith('#/notebook'))await page.locator('.notebook-page').waitFor();
+   if(path.startsWith('#/notebook')||path.startsWith('#/lessons'))await page.locator('.notebook-page').waitFor();
    if(path.startsWith('#/figures'))await page.locator('.figure-gallery,.figure-reader').waitFor();
    await stable();
    const text=await page.getByRole('main').innerText();assert(text.length>30&&!/페이지를 찾을 수 없습니다|강의를 찾을 수 없습니다|자료를 찾을 수 없습니다/.test(text),path);
@@ -68,6 +68,7 @@ try{
    const duplicates=await page.locator('[id]').evaluateAll(nodes=>{const ids=nodes.map(n=>n.id);return ids.filter((id,i)=>ids.indexOf(id)!==i);});assert.deepEqual(duplicates,[]);
    const first=members[0];
    const unit=page.locator(`[data-lesson-id=${first.id}]`);
+   await unit.locator('details.note-more').first().locator(':scope > summary').click();
    assert((await unit.locator('.lesson-body-section').first().innerText()).includes(first.sections[0].body[0]));
    const additional=page.locator(`#${first.id}-additional`);
    assert.equal(await additional.getAttribute('open'),null);
@@ -80,7 +81,7 @@ try{
    assert((await page.locator(`#${first.id}-answer`).innerText()).includes(first.check.answer));
    await page.locator(`#${first.id}-self-checks details`).first().locator('summary').click();
    assert(await page.getByText(first.selfChecks[0].answer,{exact:true}).first().isVisible());
-   await page.locator('.chapter-practice').first().locator('summary').click();await page.locator('.worked-example').first().waitFor();
+   await page.locator('.chapter-practice').first().locator(':scope > summary').click();await page.locator('.worked-example').first().waitFor();
    assert((await page.locator('.chapter-practice').first().innerText()).includes(first.walkthrough[0]));
    maximum=Math.max(maximum,await overflow('chapter '+topic.id+' expanded practice'));
    if(topic.id==='A'||topic.id==='H')await page.screenshot({path:`test-results/chapter-${topic.id}-${width}.png`,fullPage:false});

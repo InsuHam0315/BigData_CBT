@@ -12,11 +12,11 @@ try{
   const context=await browser.newContext({viewport:{width,height:1000},reducedMotion:'reduce',permissions:['clipboard-read','clipboard-write']});
   const page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));
   const overflow=async label=>{await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));assert(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)<=1,`${width}px ${label} overflow`);};
-  await page.goto(base+'#/notebook');await page.getByRole('heading',{name:'필기할 문장만, 또렷하게.',exact:true}).waitFor();
+  await page.goto(base+'#/notebook');await page.getByRole('heading',{name:'장별 핵심노트',exact:true}).waitFor();
   assert.equal(await page.locator('.notebook-card').count(),12);
   assert.equal(await page.locator('.notebook-card li').count(),41);
   const labels=async id=>page.locator('#nav-'+id+' a span').allTextContents();
-  assert.deepEqual((await labels('notebook')).slice(1,-1),(await labels('lessons')).slice(1));await overflow('index');
+  assert.equal((await labels('lessons')).length,14);assert.equal(await page.locator('#nav-home,#nav-handouts,#nav-notebook,#nav-figures').count(),0);await overflow('index');
   const unitIds=[];
   let charts=0;
   for(const id of 'ABCDEFGHIJKL'){
@@ -24,12 +24,13 @@ try{
    await page.locator('.notebook-book-tabs [aria-current="page"]').filter({hasText:id}).waitFor();
    const units=await page.locator('.notebook-chapter').evaluateAll(nodes=>nodes.map(n=>n.id));
    unitIds.push(...units);
-   assert.equal(await page.locator('.chapter-summary').count(),units.length);
+   assert.equal(await page.locator('.notebook-chapter > .chapter-summary').count(),units.length);
+   for(const unit of units){assert(await page.locator('#'+unit+' .notebook-blocks .focus-badge').count(),unit);assert(await page.locator('#'+unit+' > .chapter-summary .focus-badge').count(),unit);}
    charts+=await page.locator('.source-figure').count();
    if('IJKL'.includes(id)){
     assert(await page.locator('.note-table').count()>=units.length);
     assert(await page.locator('.note-flow').count()>=units.length);
-    assert.equal(await page.locator('.teacher-badge').count(),0);
+    assert.equal(await page.locator('.notebook-paper .teacher-badge').count(),0);
    }
    await overflow('chapter '+id);
    if(id==='K'&&(width===390||width===1440))await page.screenshot({path:`test-results/notes-K-${width}.png`});
@@ -40,10 +41,12 @@ try{
   await page.locator('#NT121').waitFor();
   await page.getByLabel('필기 내용 검색').fill('Combiner');
   await page.locator('#A1').waitFor({state:'detached'});
-  await page.locator('#W06 .notebook-jumps a').click();
-  await page.locator('.chapter-unit#W06 .chapter-unit-progress a').click();
-  await page.locator('.notebook-chapter#W06').waitFor();
-  assert(page.url().endsWith('#/notebook/K?chapter=W06'));
+  await page.locator('#W06 a.notebook-jumps').click();
+  await page.locator('#W06 .chapter-unit-progress').waitFor();
+  assert(page.url().endsWith('#/lessons/W06'));
+  await page.getByLabel('추천 핵심만',{exact:true}).click();await page.waitForURL(/highlight=focus/);await page.locator('.notebook-feedback').filter({hasText:'추천 핵심 보기'}).waitFor();
+  await page.locator('#W06 .notebook-blocks .focus-badge').first().waitFor();
+  assert.equal(await page.locator('.notebook-blocks > :not(.focus-entry),.notebook-paper .teacher-badge').count(),0);
   for(const doc of documents){
    await page.goto(base+'#/notebook/'+doc.id);await page.getByRole('heading',{name:doc.title+' · 필기노트',exact:true}).waitFor();
    assert.equal(await page.locator('.notebook-chapter').count(),doc.chapters.length);
@@ -59,7 +62,7 @@ try{
   await page.getByRole('button',{name:'필기 복사',exact:true}).click();await page.getByText('현재 보이는 필기 내용을 복사했습니다.',{exact:true}).waitFor();
   const copied=await page.evaluate(()=>navigator.clipboard.readText());assert(copied.includes('Summary'));assert(copied.includes('Combiner')&&copied.includes('K-Means'));assert(!copied.includes('게스트'));
   await page.goto(base+'#/notebook/bigdata');await page.getByText('Veracity · 신뢰성',{exact:true}).waitFor();
-  await page.getByLabel('교수님 강조만',{exact:true}).check();await page.waitForURL(/highlight=1/);
+  await page.getByLabel('교수님 강조만',{exact:true}).click();await page.waitForURL(/highlight=1/);
   await page.getByText('Veracity · 신뢰성',{exact:true}).waitFor({state:'hidden'});
   assert.equal(await page.getByText('Veracity · 신뢰성',{exact:true}).count(),0);
   assert.equal(await page.getByText('Volume · 규모',{exact:true}).count(),1);
@@ -80,8 +83,8 @@ try{
    await page.emulateMedia({media:'screen'});report.checks.push('both themes and clean print stylesheet');
   }
   for(const id of ['FN1','FN2','FN3']){
-   await page.goto(base+'#/lessons/'+id);await page.locator('#'+id+'[open] > summary').filter({hasText:finalLessons.find(l=>l.id===id).title}).waitFor();assert.equal(await page.locator('.chapter-summary').count(),1);
-   assert(await page.locator('.chapter-summary dt').count()>=6);await overflow(id+' summary');
+   await page.goto(base+'#/lessons/'+id);await page.locator('#'+id+'[open] > summary').filter({hasText:finalLessons.find(l=>l.id===id).title}).waitFor();assert.equal(await page.locator('#'+id+' .chapter-summary').count(),1);
+   assert(await page.locator('#'+id+' .chapter-summary dt').count()>=6);await overflow(id+' summary');
   }
   await page.goto(base+'#/notebook/netflix?view=summary');await page.getByRole('heading',{name:'Netflix 데이터 분석 · Summary',exact:true}).waitFor();
   if(width===390||width===1440)await page.screenshot({path:`test-results/notebook-summary-${width}.png`,fullPage:true,animations:'disabled'});

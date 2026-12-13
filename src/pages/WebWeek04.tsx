@@ -49,7 +49,7 @@ export function WebWeek04() {
       description="저장·자원·계산을 구분하고, 어떤 장애에 어떤 설계가 필요한지 판단합니다."/>
     <p className="source-page">웹 본문·캡처 2.1–3.5 기준 · PDF 15쪽 대조</p>
     <div className="actions">
-      <Link className="button" to={finalsPrepPath}>기말고사 학습실</Link>
+      <Link className="button" to="/">학습 대시보드</Link>
       <BookmarkButton targetId={finalsWeek04Id} kind="lesson"/>
       <button onClick={() => void run(readLesson(session.userId, finalsWeek04Id, !done))}>{done ? "읽기 완료 해제" : "읽기 완료"}</button>
     </div>

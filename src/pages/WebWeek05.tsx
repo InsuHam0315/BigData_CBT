@@ -65,7 +65,7 @@ export function WebWeek05() {
       description="과일 예제로 중간 출력을 추적하고, 로컬과 분산 결과를 비교한 뒤 입력 규모별 시간을 측정합니다."/>
     <p className="source-page">웹 본문·캡처와 다운로드 PDF 2–10쪽을 대조했습니다.</p>
     <div className="actions">
-      <Link className="button" to={finalsPrepPath}>기말고사 학습실</Link>
+      <Link className="button" to="/">학습 대시보드</Link>
       <Link className="button" to="/handouts/late-notion/NTML">5주차 노션 첨부 · 빅데이터 분석과 머신러닝</Link>
       <BookmarkButton targetId={finalsWeek05Id} kind="lesson"/>
       <button type="button" onClick={() => void run(readLesson(session.userId, finalsWeek05Id, !done))}>{done ? "읽기 완료 해제" : "읽기 완료"}</button>

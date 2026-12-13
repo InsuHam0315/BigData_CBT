@@ -1,3 +1,4 @@
+import { focus } from "./note-focus";
 import { chapterLessons, chapters, type ChapterLesson } from "./chapters";
 import { notebookDocuments, type NoteBlock, type NoteDocument, type NoteSection, type NotePoint } from "../notebook";
 import { lateNotionExamples } from "./late-notion-examples";
@@ -140,48 +141,66 @@ const recall:Record<string,[string,string][]>={
 function buildUnit(l:ChapterLesson){
   const original=placements[l.id];
   const sections=[...(original?.sections??[])];
-  const unitPath="/lessons/chapter/"+l.chapter+"?at=";
-  function add(id:string,title:string,entries:Entry[],pages:number[],label:string,target:string){
+  // Match the original lecture paragraphs to their specific handwritten section.
+  const sectionOrder:Record<string,number[]> = {
+    A1:[0,0,1,1], A4:[0,0,0,1,1,1], A5:[0,0,0,0,1],
+    B2:[0,1,1,1,2,2], C2:[0,1,1,2,3,3], C5:[0,0,0,1,1,1],
+    D3:[0,0,0,0,0,1], G1:[0,0,1,1], G2:[0,1,1,1], G3:[0,1,1,1,1], H3:[0,0,1,1,1],
+  };
+  function add(id:string,title:string,entries:Entry[],pages:number[],lessonIndex?:number){
     const evidence={pages,highlightIds:[]};
     const blocks=entries.map((entry,i):NoteBlock=>{
-      const base={...evidence,id:id+"-b"+i,link:{to:unitPath+target,label}};
+      const base={...evidence,id:id+"-b"+i};
       return entry.kind==="table"
         ? {...base,...entry,rows:entry.rows.map(cells=>({...evidence,cells}))}
         : {...base,...entry};
     });
-    sections.push({id,title,pages,blocks});
+    sections.push({id,title,pages,blocks,lessonIndex});
   }
   l.sections.forEach((s,i)=>{
     const {sourceId,pages}=s.source;
     const id=l.id+"-section-"+i;
-    const label=s.webSection?"4주차 웹 교안 "+s.webSection+"절":sourceId==="FINAL19"?"교재":
-      sourceId.startsWith("W")?Number(sourceId.slice(1))+"주차 웹 교안":"노션 자료";
     if(s.pairs){
       add(id,s.heading,s.pairs.map(([term,text])=>{
         const [definition,...points]=text.split(/(?<=다\.) +/);
         return note(term,definition,...points);
-      }),pages,label,id);
+      }),pages,i);
     }else if(s.anchor){
-      add(id,s.heading,[textbook[s.anchor]],pages,label,s.anchor);
+      add(id,s.heading,[textbook[s.anchor]],pages,i);
     }else if(sourceId==="FINAL19" && l.id==="F3" && pages.includes(16)){
       add(id,s.heading,[table("복수값을 펼친 결과",["항목","관계 수","고유 작품 수"],[
         ["장르","17,071","7,787"],["감독","6,114","5,398"],["출연진","55,953","7,069"],["국가","9,063","7,280"]
-      ],"한 작품에 감독 두 명이 있으면 감독 관계는 두 건, 작품은 한 편으로 센다.")],pages,label,id);
+      ],"한 작품에 감독 두 명이 있으면 감독 관계는 두 건, 작품은 한 편으로 센다.")],pages,i);
     }else if(sourceId==="FINAL19" && l.id==="F3"){
-      add(id,s.heading,[note("장르 보유율","장르마다 해당 작품 수를 전체 작품 수로 나눈다. 한 작품이 여러 장르에 속하므로 합이 100%를 넘을 수 있다.")],pages,label,id);
+      add(id,s.heading,[note("장르 보유율","장르마다 해당 작품 수를 전체 작품 수로 나눈다. 한 작품이 여러 장르에 속하므로 합이 100%를 넘을 수 있다.")],pages,i);
     }
   });
   if(!original){
     const example=Object.entries(lateNotionExamples).find(([id])=>id===l.id)?.[1];
     const entries=example?[table(example.title,example.columns,example.rows,example.takeaway)]:applications[l.id];
-    const steps=l.id==="W05"?["단어별로 1을 다섯 번 출력","같은 단어끼리 정렬","키별 합산 후 총합 5 확인"]:l.readOrder;
-    add(l.id+"-practice","예제로 확인하기",[...entries,flow("풀이 순서",steps,l.keyPoints[1])],[],"단원 강의",l.id);
+    const steps=l.readOrder;
+    add(l.id+"-practice","예제로 확인하기",[...entries,flow("풀이 순서",steps,l.keyPoints[1])],[]);
   }
   const points:NotePoint[]=original?[...original.points]:l.terms.map(([term,meaning,hint])=>({
     term,meaning:meaning+" · "+hint,pages:[],highlightIds:[]
   }));
   for(const [term,meaning] of recall[l.id]??[])points.push({term,meaning,pages:[],highlightIds:[]});
-  return {sections,points};
+  const grouped=sections.flatMap((section,index)=>{
+    const extra:NoteSection[]=l.sections.flatMap((s,i)=>{
+      if(s.pairs||s.source.sourceId==="FINAL19"||(sectionOrder[l.id]?.[i]??0)!==index)return [];
+      const id=l.id+"-section-"+i;
+      return [{id,title:s.heading,pages:s.source.pages,lessonIndex:i,blocks:[]}];
+    });
+    return [section,...extra];
+  });
+  const picks=focus[l.id];
+  return {
+    sections:grouped.map(s=>({...s,blocks:s.blocks.map(b=>{
+      const name=b.kind==="note"?b.term:b.title;
+      return picks.body.some(term=>name.startsWith(term))?{...b,recommended:true}:b;
+    })})),
+    points:points.map(p=>picks.summary.includes(p.term)?{...p,recommended:true}:p)
+  };
 }
 
 export const courseNotebooks:NotebookBook[]=chapters.map(chapter=>{

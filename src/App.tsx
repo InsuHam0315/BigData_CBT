@@ -62,10 +62,10 @@ function Shell() {
     catch{/* The menu remains usable when preference storage is unavailable. */}
   },[sidebarClosed]);
   const location = useLocation();
-  useEffect(() => {
-    setMobile(false);
-    window.scrollTo(0, 0);
-  }, [location.pathname, location.search]);
+  const notebookRoute=/^\/(?:lessons|notebook)(?:\/|$)/.test(location.pathname);
+  const scrollKey=notebookRoute?new URLSearchParams(location.search).get("view"):location.search;
+  useEffect(() => { setMobile(false); }, [location.pathname, location.search]);
+  useEffect(() => { window.scrollTo(0, 0); }, [location.pathname, scrollKey]);
   useEffect(() => {
     if(!mobile)return;
     const previous=document.activeElement as HTMLElement|null;
@@ -112,7 +112,7 @@ function Shell() {
         <SidebarNav />
         <div className="sidebar-bottom">
           <div className="mini-progress">
-            <span>장별 강의 진도</span>
+            <span>장별 학습 진도</span>
             <b>
               {completed} / {lessons.length}단원
             </b>
@@ -213,7 +213,8 @@ function Shell() {
             <Route path="/handouts/web-week-04" element={<WebWeek04 />} />
             <Route path="/handouts/web-week-05" element={<WebWeek05 />} />
             <Route path="/handouts/web-week-06" element={<WebWeek06 />} />
-            <Route path="/finals/:roundId?" element={<FinalsPrep key={session.userId + location.pathname} />} />
+            <Route path="/finals" element={<Navigate replace to="/" />} />
+            <Route path="/finals/:roundId" element={<FinalsPrep key={session.userId + location.pathname} />} />
             <Route path="/handouts/:documentId?" element={<Handouts key={location.pathname} />} />
             <Route path="/notebook/:documentId?" element={<Suspense fallback={<p role="status">필기노트를 불러오는 중…</p>}><Notebook key={location.pathname}/></Suspense>} />
             <Route path="/figures/:figureId?" element={<Suspense fallback={<p role="status">원본 그림을 불러오는 중…</p>}><Figures key={location.pathname}/></Suspense>} />

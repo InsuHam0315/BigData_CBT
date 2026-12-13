@@ -29,7 +29,8 @@ try {
       assert.equal(await page.locator('.self-check-item').count(),2*ids.length);
       assert.equal(await page.locator('.lesson-summary').count(),ids.length);
       await page.locator('details.lesson-additional, details.chapter-practice').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
-      assert.equal(await page.locator('.chapter-practice table').count(),ids.length);
+      for(const id of ids)assert(await page.locator('#'+id+' .notebook-blocks .note-table table').count()>0);
+      assert.equal(await page.locator('.chapter-practice table').count(),ids.filter(id=>id.startsWith('W')).length);
       assert.equal(await page.locator('.lesson-terms table').count(),ids.length);
       assert.equal(await page.locator('.lesson-additional pre').count(),ids.length);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));

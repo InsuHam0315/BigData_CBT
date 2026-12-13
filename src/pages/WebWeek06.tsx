@@ -47,7 +47,7 @@ export function WebWeek06() {
       description="MapReduce가 키를 분배하고 모으는 흐름을 읽고, Combiner를 적용할 수 있는 연산과 그 효과를 확인합니다."/>
     <p className="source-page">웹 본문·캡처와 다운로드 PDF 2–14쪽을 대조했습니다.</p>
     <div className="actions">
-      <Link className="button" to={finalsPrepPath}>기말고사 학습실</Link>
+      <Link className="button" to="/">학습 대시보드</Link>
       <BookmarkButton targetId={finalsWeek06Id} kind="lesson"/>
       <button type="button" onClick={() => void run(readLesson(session.userId, finalsWeek06Id, !done))}>{done ? "읽기 완료 해제" : "읽기 완료"}</button>
     </div>

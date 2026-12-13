@@ -6,13 +6,11 @@ import { Code, Materials } from "./Materials";
 
 export function LessonPrimer({ lesson }: { lesson: Lesson }) {
   return (
-    <section id={`${lesson.id}-start`} className="lesson-primer">
-      <span className="eyebrow">사이트 작성 · 학습 안내</span>
-      <h3>이 단원의 핵심</h3>
-      <p>{lesson.intro}</p>
+    <section id={`${lesson.id}-start`} className="note-entry note-primer">
+      <p className="note-definition"><strong>핵심 개념</strong> · {lesson.intro}</p>
       {lesson.prerequisiteIds.length ? (
         <>
-          <h3>함께 볼 단원</h3>
+          <strong>함께 볼 단원</strong>
           <div className="prerequisite-links">
             {lesson.prerequisiteIds.map((id) => (
               <Link key={id} to={`/lessons/${id}`}>
@@ -110,7 +108,7 @@ export function LessonSelfChecks({ lesson }: { lesson: Lesson }) {
 
 export function LessonSummary({ lesson }: { lesson: Lesson }) {
   return (
-    <section id={`${lesson.id}-summary`} className="lesson-summary">
+    <section id={`${lesson.id}-summary`} className="lesson-summary note-entry">
       <h3>이 단원에서 설명할 수 있어야 하는 것</h3>
       <ul>{lesson.keyPoints.map((point) => <li key={point}>{point}</li>)}</ul>
       <p>정의를 말하고, 작은 예제에 적용하고, 결과의 한계를 설명할 수 있으면 다음 단원으로 이어가세요.</p>

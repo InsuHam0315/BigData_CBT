@@ -2763,3 +2763,10 @@ details summary:hover {
 .catalog-links small { flex: none; color: var(--muted); }
 .catalog-section .assessment-scope { margin: 18px 0 0; }
 .catalog-section .section-title { flex-wrap: wrap; gap: 10px; }
+
+.dashboard-finals { margin:24px 0; }
+.dashboard-finals p { color:var(--muted); }
+.dashboard-weeks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); gap:10px; margin:20px 0; }
+.dashboard-weeks a { padding:14px; border-radius:10px; background:var(--surface-alt); border:1px solid var(--line); }
+.dashboard-weeks strong { display:block; color:var(--accent); font-size:.84rem; margin-bottom:5px; }
+.dashboard-weeks a:hover { border-color:var(--accent); }

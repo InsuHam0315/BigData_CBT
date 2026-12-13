@@ -17,7 +17,7 @@ try{
   page.on('response',r=>{if(r.status()>=400)report.errors.push(`${r.status()} ${r.url()}`);});
   const overflow=async label=>{const n=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert(n<=1,`${width} ${label}: ${n}px overflow`);report.overflow.push({width,label,extra:n});};
   await page.goto(base);await page.getByRole('heading',{name:/중간부터 기말까지/}).waitFor();
-  assert.equal(await page.locator('.course-document-grid .chapter-card').count(),6);await overflow('home');
+  assert.equal(await page.locator('.course-document-grid .chapter-card').count(),3);await overflow('home');
   await page.screenshot({path:`test-results/final-home-${width}.png`,fullPage:width===1440});
   for(const mode of ['cbt','mock']){
    await page.goto(`${base}#/${mode}?scope=concept`);
@@ -46,7 +46,7 @@ try{
      await page.goto(base+link);
      const section=page.locator('#'+id);
      await section.locator('.source-page').waitFor();
-     const paragraphs=await section.locator(':scope > p:not(.source-page)').allTextContents();
+     const paragraphs=await section.locator('.note-detail > li').allTextContents();
      assert(paragraphs.length && paragraphs.every(p=>l.sections[i].body.includes(p)));
      if(l.id==='FN3' && i>=2 && i<=6){
        await section.locator('.final-code summary').click();

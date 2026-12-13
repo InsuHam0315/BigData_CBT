@@ -1,58 +1,49 @@
 import {useState} from 'react';
 import {Link,useNavigate,useParams} from 'react-router-dom';
 import {ArrowRight,Timer} from 'lucide-react';
-import {courseBlueprints,courseQuestions,courseTopics, allTopics, comprehensiveBlueprints, cases, lateNotionUnits} from '../content';
+import {courseBlueprints,courseQuestions,courseTopics, allTopics, comprehensiveBlueprints} from '../content';
 import {chapterLessons} from '../content/chapters';
 import {useStudy} from '../context';
 import {newDraft,roundQuestions} from '../engine';
 import {updateProfile} from '../storage';
 import {Heading} from '../components/UI';
 import {AssessmentScope} from '../components/AssessmentScope';
-import { finalsPrepPath } from '../content/finals-prep';
+
 
 export function CourseFacts(){return <div className="course-facts"><span>PDF 4개 전체 · 169쪽</span><span>22개 장 · 원본 차트·그림 25개</span><span>5회 × 40문항</span><span>강조 개념 25 / 40</span></div>;}
 
 const materials = [
-  ["/lessons", "전 범위 장별 강의", "A~L 12개 장 · 운영체제부터 머신러닝과 분산 처리까지 41개 단원"],
-  ["/review", "시험 직전 정리", "강의 순서대로 용어와 코드, 자주 하는 실수 복습"],
-  ["/handouts", "수업 필기자료", "3~6주차 웹 교안, 노션 강의자료와 수업 필기본 원본"],
-  ["/notebook", "필기용 핵심노트", "장별 강의 A~L 순서로 읽는 전 범위 필기와 단원별 Summary"],
-  ["/figures", "원본 차트 읽기", "차트와 그림 25개의 축, 범례와 해석 순서"],
-  ["/reading", "자료 해석 사례", `표와 그래프 ${cases.length}개로 분모와 관찰 단위 확인`],
+  ["/lessons", "장별 핵심노트", "A~L 12개 장 · 개념, 차트, 코드와 자가 점검"],
+  ["/handouts", "수업 필기자료", "수업 필기본 원본과 웹 교안·노션 자료 확인"],
+  ["/review", "시험 직전 정리", "전체 범위의 용어와 코드, 자주 하는 실수 복습"],
 ];
+const finalsWeeks=["넷플릭스·타이타닉 EDA","HDFS와 YARN","Hadoop Streaming","MapReduce 프로그래밍"];
 
 export function CourseHome(){
   const {profile} = useStudy();
   const done = chapterLessons.filter(l=>profile.progress.some(p=>p.lessonId===l.id && p.completed)).length;
-  const attachment = lateNotionUnits.find(u=>u.id==="NTML")!;
+  const resume=chapterLessons.find(l=>l.id===profile.lastLessonId)??chapterLessons.find(l=>!profile.progress.some(p=>p.lessonId===l.id&&p.completed));
   return <>
     <section className="hero glass final-hero">
       <div className="hero-copy">
-        <span className="eyebrow">빅데이터 · 기말고사 대비</span>
+        <span className="eyebrow">빅데이터 · 학습 대시보드</span>
         <h1>중간부터 기말까지<br/><em>전 범위 학습</em></h1>
-        <p>강의와 필기를 읽고, 전 범위 4지선다 문제로 이해한 내용을 확인하세요.</p>
+        <p>장별 핵심노트를 읽고, 전 범위 4지선다 문제로 이해한 내용을 확인하세요.</p>
         <div className="actions">
           <Link className="button primary" to="/cbt">전 범위 CBT 1~5회 <ArrowRight size={16}/></Link>
-          <Link className="button" to="/mock"><Timer size={16}/>전 범위 모의고사 1~5회</Link>
-          <Link className="button" to={finalsPrepPath}>기말고사 학습실</Link>
+          <Link className="button" to="/mock"><Timer size={16}/>전 범위 종합 모의고사 1~5회</Link>
+          {resume&&<Link className="button" to={'/lessons/'+resume.id}>{profile.lastLessonId===resume.id?'이어서 공부하기':'다음 단원 공부하기'} · {resume.title}</Link>}
         </div>
       </div>
       <div className="final-blueprint">
-        <span className="eyebrow">장별 강의 진도</span>
+        <span className="eyebrow">장별 학습 진도</span>
         <strong>{done}<small> / {chapterLessons.length}단원</small></strong>
-        <progress value={done} max={chapterLessons.length} aria-label="장별 강의 진도"/>
-        <p><Link to="/records?view=progress">강의·자료별 진도 보기 →</Link></p>
+        <progress value={done} max={chapterLessons.length} aria-label="장별 학습 진도"/>
+        <p><Link to="/records?view=progress">단원별 진도 보기 →</Link></p>
         <Link to="/wrong">복습할 오답 {profile.wrongNotes.filter(w=>!w.resolved).length}개</Link>
       </div>
     </section>
     {profile.draft && <div className="notice">{profile.draft.title} 풀이 중 · <Link to="/quiz">이어서 풀기 →</Link></div>}
-    <section className="panel handouts-announcement">
-      <div><h2>{attachment.title}</h2><p>노션 첨부자료 37쪽 · 5V, 텍스트 마이닝, 정밀도와 재현율</p></div>
-      <div className="actions">
-        <Link className="button" to="/handouts/late-notion/NTML">핵심 필기</Link>
-        <Link className="button" to="/cbt/late-notion-4">CBT 8문항</Link>
-      </div>
-    </section>
     <section>
       <div className="section-title"><h2>학습자료</h2><Link to="/guide">시험 범위·학습 안내 →</Link></div>
       <div className="final-chapter-grid course-document-grid">
@@ -60,10 +51,17 @@ export function CourseHome(){
           <h2>{title}</h2><p>{info}</p><ArrowRight size={18}/>
         </Link>)}
       </div>
+    </section>
+    <section className="panel dashboard-finals">
+      <div className="section-title"><h2>기말고사 대비</h2><Link to="/lessons?view=summary">전체 Summary →</Link></div>
+      <p>중간고사 범위도 포함됩니다. 주차별 교안을 확인하고 타이타닉부터 Spark까지 이어서 복습하세요.</p>
+      <div className="dashboard-weeks">{finalsWeeks.map((title,i)=>
+        <Link key={title} to={'/handouts/web-week-0'+(i+3)} aria-label={i+3+'주차 강의자료·필기 열기'}><strong>{i+3}주차</strong> {title}</Link>)}</div>
       <div className="actions">
-        <Link className="button" to="/handouts/late-notion">노션 강의자료 전체</Link>
-        <Link className="button" to="/cbt">CBT 전체 회차</Link>
-        <Link className="button" to="/mock">모의고사 전체 회차</Link>
+        <Link className="button" to="/lessons/chapter/I">I~L 핵심노트</Link>
+        <Link className="button" to="/lessons/NTML">5주차 첨부 · 머신러닝</Link>
+        <Link className="button" to="/handouts/late-notion">노션 자료</Link>
+        <Link className="button" to="/wrong">오답 복습</Link>
       </div>
     </section>
   </>;
@@ -75,13 +73,13 @@ export function CourseGuide(){
     <Heading eyebrow="기말고사 대비" title="시험 범위·학습 안내" description="중간고사 범위를 포함한 전체 수업 자료를 함께 공부합니다."/>
     <section className="panel final-note">
       <h2>전 범위 종합 문제</h2>
-      <p>장별 강의와 교재, 필기본, 웹 교안, 노션 자료의 {allTopics.length}개 주제를 모두 포함합니다. CBT와 모의고사는 각각 5회이며, 매회 4지선다 {paper.defaultCount}문항입니다. 전체 10회에 같은 문항을 두 번 넣지 않았습니다. CBT는 시간 제한이 없고 모의고사는 {paper.defaultMinutes}분입니다.</p>
+      <p>장별 핵심노트와 교재, 필기본, 웹 교안, 노션 자료의 {allTopics.length}개 주제를 모두 포함합니다. CBT와 모의고사는 각각 5회이며, 매회 4지선다 {paper.defaultCount}문항입니다. 전체 10회에 같은 문항을 두 번 넣지 않았습니다. CBT는 시간 제한이 없고 모의고사는 {paper.defaultMinutes}분입니다.</p>
       <p>문항은 학습용 예상문제입니다. 문항별로 해설을 확인하고 전체 제출 후 오답노트에서 연결 강의로 돌아갈 수 있습니다.</p>
       <div className="actions"><Link className="button primary" to="/cbt">CBT 전체</Link><Link className="button" to="/mock">모의고사 전체</Link></div>
       <h2>자료별 복습</h2>
       <p>CBT와 모의고사 화면에서 ‘자료별 복습’을 펼치면 웹 교안 문제를 주차별로 풀 수 있습니다.</p>
       <p>CBT에서는 노션과 교재 1~3장을, 모의고사에서는 수업 필기본을 따로 복습할 수 있습니다.</p>
-      <div className="actions"><Link className="button" to="/guide/chapters">장별 강의 안내</Link><Link className="button" to="/review">시험 직전 정리</Link><Link className="button" to="/account?view=backup">기록 백업</Link></div>
+      <div className="actions"><Link className="button" to="/guide/chapters">장별 학습 안내</Link><Link className="button" to="/review">시험 직전 정리</Link><Link className="button" to="/account?view=backup">기록 백업</Link></div>
     </section>
   </>;
 }

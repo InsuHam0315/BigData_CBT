@@ -20,19 +20,29 @@ describe('전 범위 필기용 핵심노트',()=>{
         expect(c.points.length).toBeGreaterThanOrEqual(3);
         expect(c.sectionIds.length).toBeGreaterThan(0);
         for(const [j,s] of l.sections.entries()){
-          if(s.pairs||s.source.sourceId==='FINAL19'){
-            const target=s.anchor??l.id+'-section-'+j;
-            const group=book.sections.find(g=>g.id===l.id+'-section-'+j)!;
-            expect(group.title).toBe(s.heading);
-            expect(group.blocks.length).toBeGreaterThan(0);
-            for(const block of group.blocks){
-              expect(block.link?.to).toBe('/lessons/chapter/'+book.id+'?at='+target);
-              expect(block.pages).toEqual(s.source.pages);
-              expect(block.highlightIds).toEqual([]);
-            }
+          const group=book.sections.find(g=>g.id===l.id+'-section-'+j)!;
+          expect(group.lessonIndex).toBe(j);
+          expect(group.title).toBe(s.heading);
+          expect(group.pages).toEqual(s.source.pages);
+          if(s.pairs){
+            expect(group.blocks.map(b=>b.kind==='note'?[b.term,[b.meaning,...b.points].join(' ')]:null)).toEqual(s.pairs);
+          }else if(s.source.sourceId==='FINAL19')expect(group.blocks.length).toBeGreaterThan(0);
+          for(const block of group.blocks){
+            expect(block.pages).toEqual(s.source.pages);
+            expect(block.highlightIds).toEqual([]);
           }
         }
       });
+    }
+  });
+  it('marks recommendations separately from actual source highlights in every unit',()=>{
+    for(const unit of units){
+      const body=sections.filter(s=>unit.sectionIds.includes(s.id)).flatMap(s=>s.blocks);
+      for(const entries of [body,unit.points]){
+        const picks=entries.filter(b=>b.recommended);
+        expect(picks.length,unit.id).toBeGreaterThan(0);
+        expect(picks.every(b=>!b.highlightIds.length)).toBe(true);
+      }
     }
   });
   it('keeps every original block, correction, highlight, chart and source page once',()=>{
@@ -40,7 +50,7 @@ describe('전 범위 필기용 핵심노트',()=>{
     expect(new Set(ids).size).toBe(ids.length);
     const summaries=units.flatMap(c=>c.points);
     for(const doc of notebookDocuments){
-      for(const point of doc.chapters.flatMap(c=>c.points))expect(summaries.filter(p=>p===point)).toHaveLength(1);
+      for(const point of doc.chapters.flatMap(c=>c.points))expect(summaries.filter(p=>p.term===point.term&&p.meaning===point.meaning)).toHaveLength(1);
       for(const original of doc.sections.flatMap(s=>s.blocks)){
         const block=blocks.find(b=>b.id===original.id)!;
         expect(block).toMatchObject(original);
@@ -56,7 +66,7 @@ describe('전 범위 필기용 핵심노트',()=>{
       for(const c of book.chapters){
         const entries=book.sections.filter(s=>c.sectionIds.includes(s.id)).flatMap(s=>s.blocks);
         expect(entries.map(b=>b.kind)).toEqual(expect.arrayContaining(['table','flow','note']));
-        expect(entries.every(b=>!b.highlightIds.length&&b.link?.to.startsWith('/lessons/chapter/'))).toBe(true);
+        expect(entries.every(b=>!b.highlightIds.length&&!b.link)).toBe(true);
         expect(c.points.every(p=>!p.highlightIds.length)).toBe(true);
       }
     }

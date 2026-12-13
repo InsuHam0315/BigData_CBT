@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Heading } from "../components/UI";
-import { finalsPrepBlueprints, finalsPrepPath, finalsPrepRounds } from "../content/finals-prep";
+import { finalsPrepBlueprints, finalsPrepRounds } from "../content/finals-prep";
 import { webWeek03Path } from "../content/web-week03";
 import { webWeek04Path } from "../content/web-week04";
 import { webWeek05Path } from "../content/web-week05";
@@ -73,46 +73,8 @@ export function FinalsPrep() {
     </nav>}
   </>;
 
-  if (roundId) return <section className="panel empty">
+  return <section className="panel empty">
     <h1>기말고사 회차를 찾을 수 없습니다.</h1>
-    <Link to={finalsPrepPath}>기말고사 학습실</Link>
+    <Link to="/">학습 대시보드</Link>
   </section>;
-
-  return <>
-    <Heading eyebrow="기말고사 대비" title="기말고사 학습실"
-      description="강의자료의 핵심 필기와 Summary를 읽고, CBT와 모의고사를 푼 뒤 오답노트에서 복습하세요."/>
-    <section className="panel">
-      <h2>전 범위 학습자료</h2>
-      <div className="actions">
-        <Link className="button" to="/lessons">전 범위 장별 강의</Link>
-        <Link className="button" to="/notebook">수업 필기노트</Link>
-        <Link className="button" to="/handouts/late-notion">노션 강의자료</Link>
-        <Link className="button" to="/handouts/late-notion/NTML">5주차 첨부 · 빅데이터 분석과 머신러닝</Link>
-        <Link className="button" to="/figures">원본 차트</Link>
-        <Link className="button" to="/reading">자료 해석 사례</Link>
-      </div>
-      <div className="actions">
-        <Link className="button primary" to="/cbt">전 범위 종합 CBT 1~5회</Link>
-        <Link className="button" to="/mock">전 범위 종합 모의고사 1~5회</Link>
-      </div>
-    </section>
-    <h2>3~6주차 웹 교안</h2>
-    <section className="panel handouts-announcement">
-      <div><h2>3주차 · 넷플릭스와 타이타닉 EDA</h2><p>핵심 필기, 집계표, 차트, Summary</p></div>
-      <Link className="button primary" to={webWeek03Path}><BookOpen size={16}/>3주차 강의자료·필기 열기</Link>
-    </section>
-    <section className="panel handouts-announcement">
-      <div><h2>4주차 · 하둡과 분산 파일시스템</h2><p>핵심 필기, 아키텍처·복제 도식, Hyper‑V 실습, Summary</p></div>
-      <Link className="button primary" to={webWeek04Path}><BookOpen size={16}/>4주차 강의자료·필기 열기</Link>
-    </section>
-    <section className="panel handouts-announcement">
-      <div><h2>5주차 · Hadoop Streaming WordCount</h2><p>Mapper·Shuffle·Reducer 흐름, 로컬·분산 비교, 실행 시간, Summary</p></div>
-      <Link className="button primary" to={webWeek05Path}><BookOpen size={16}/>5주차 강의자료·필기 열기</Link>
-    </section>
-    <section className="panel handouts-announcement">
-      <div><h2>6주차 · 맵리듀스 프로그래밍</h2><p>실행 흐름, Combiner·Partitioner, 대표 패턴, 카운터, Summary</p></div>
-      <Link className="button primary" to={webWeek06Path}><BookOpen size={16}/>6주차 강의자료·필기 열기</Link>
-    </section>
-    <div className="actions"><Link className="button" to="/wrong">오답노트</Link><Link className="button" to="/records">학습기록</Link></div>
-  </>;
 }

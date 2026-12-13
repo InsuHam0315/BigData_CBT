@@ -16,7 +16,7 @@ const unitLabels = new Map(lessons.map(l=>[l.id,l.chapter+(lessons.filter(x=>x.c
 const unitLabel = (id:string)=>unitLabels.get(id) ?? (id.startsWith("FN")?"교재":"필기본");
 const readings = [...courseLessons,...finalLessons];
 const date = (s: string) => new Date(s).toLocaleString("ko-KR", {timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"});
-const views = {overview: "학습기록", progress: "강의별 진도", attempts: "응시 이력·점수", weakness: "취약점 분석", bookmarks: "내 북마크"};
+const views = {overview: "학습기록", progress: "단원별 진도", attempts: "응시 이력·점수", weakness: "취약점 분석", bookmarks: "내 북마크"};
 
 export function Records() {
   const { profile, session } = useStudy();
@@ -31,7 +31,7 @@ export function Records() {
     <Heading eyebrow="MY LEARNING RECORD" title={`${session.displayName}의 ${views[view]}`} description="현재 사용자의 진도·응시·오답·북마크를 확인합니다. 채점하지 않은 서술 응답은 자기 평가 대기로 남습니다." />
     <div className="actions record-view-tabs">{Object.entries(views).map(([key, label]) => <Link key={key} className={`button ${view === key ? "primary" : ""}`} to={key === "overview" ? "/records" : `/records?view=${key}`} aria-current={view === key ? "page" : undefined}>{label}</Link>)}</div>
     <section className="stat-grid">{[["누적 응시", `${profile.attempts.length}회`], ["읽기 완료", `${completed}/${lessons.length}`], ["복습할 오답", `${profile.wrongNotes.filter((w) => !w.resolved).length}개`], ["북마크", `${profile.bookmarks.length}개`]].map(([label, value]) => <div className="stat-card glass" key={label}><span>{label}</span><strong>{value}</strong></div>)}</section>
-    {show("progress") && <section className="panel"><h2>장별 강의 진도</h2><progress max={lessons.length} value={completed} />
+    {show("progress") && <section className="panel"><h2>장별 핵심노트 진도</h2><progress max={lessons.length} value={completed} />
       {[lessons,readings].map((group,index)=><div key={index}>
       {index===1&&<h3>교재·필기본 읽기 기록</h3>}
       <div className="progress-list">{group.map((l) => {

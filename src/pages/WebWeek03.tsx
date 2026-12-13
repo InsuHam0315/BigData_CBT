@@ -78,7 +78,7 @@ export function WebWeek03() {
       description="먼저 한 행의 의미를 확인하고, 질문에 맞는 분모로 집계한 뒤 차트에서 확인한 사실과 해석의 한계를 적습니다."/>
     <p className="source-page">기준 자료 · 웹사이트-week-03.pdf 1–23쪽 · 웹 본문 3.2–3.4와 캡처 대조</p>
     <div className="actions">
-      <Link className="button" to={finalsPrepPath}>기말고사 학습실</Link>
+      <Link className="button" to="/">학습 대시보드</Link>
       <BookmarkButton targetId={finalsWeek03Id} kind="lesson"/>
       <button onClick={() => void run(readLesson(session.userId, finalsWeek03Id, !done))}>{done ? "읽기 완료 해제" : "읽기 완료"}</button>
     </div>
