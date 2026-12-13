@@ -1,15 +1,12 @@
-# 빅데이터 학습실 · 1~3장 CBT와 필기본 4개 모의고사
+# 빅데이터 학습실 · 전 범위 CBT와 모의고사
 
 [공개 학습실](https://insuham0315.github.io/BigData_CBT/)
 
-2026-10-21 요청에 따라 **출제 자료별로 두 문제은행을 분리**했습니다.
+중간고사 범위를 포함한 전체 강의 48개의 진도와 기록을 함께 관리합니다. 왼쪽 메뉴에서 장별 강의, 수업 필기자료, 필기용 핵심노트, 차트·자료 해석을 선택할 수 있습니다.
 
-| 메뉴 | 출제 자료 | 구성 | 풀이 방식 |
-| --- | --- | --- | --- |
-| [CBT](https://insuham0315.github.io/BigData_CBT/#/cbt) | 빅데이터1-3장.pdf · 19쪽 | 5회 × 40문항, 총 200개 | 시간 제한 없이 문항별 답안 확인 |
-| [모의고사](https://insuham0315.github.io/BigData_CBT/#/mock) | 1.빅데이터환경_개요_필기본.pdf ~ 4.넷플릭스_필기본.pdf · 전체 169쪽 | 5회 × 40문항, 총 200개 | 기본 60분, 문항별 답안 확인·전체 제출 |
-
-두 문제은행은 서로 다른 문항 ID를 사용합니다. 둘 다 회차별 종합 문제이며 개념 이해·적용을 묻습니다. 자료의 숫자나 문구를 외우는 문제로 되돌리지 않았습니다. [분리 기준과 검증](docs/assessment-split.md).
+- [CBT](https://insuham0315.github.io/BigData_CBT/#/cbt)와 [모의고사](https://insuham0315.github.io/BigData_CBT/#/mock)의 전 범위 회차는 28개 주제를 다루는 서로 다른 4지선다 40문항씩입니다. CBT는 시간 제한이 없고 모의고사는 60분입니다.
+- 웹 교안 3~6주차, 노션 종합 3회차, 1~3장 보충 강의 CBT 5회차, 필기본 모의고사 5회차를 자료별로 선택할 수 있습니다. A~H 자료 해석은 계산·서술을 포함한 5개 회차를 연습과 시험 모드로 제공합니다.
+- [5주차 노션 첨부 필기](https://insuham0315.github.io/BigData_CBT/#/handouts/late-notion/NTML)와 [전용 CBT 8문항](https://insuham0315.github.io/BigData_CBT/#/cbt/late-notion-4)은 빅데이터 분석과 머신러닝 37쪽을 바탕으로 작성했습니다. 원본 PDF는 공개하지 않습니다.
 
 아래는 **필기본 4개 모의고사**의 구성입니다. 형광펜이 없는 내용도 포함합니다.
 
@@ -44,7 +41,7 @@ npm run test:notebook-browser
 npm run test:course-browser
 ```
 
-1~3장 CBT 콘텐츠의 편집 원본은 `scripts/final_scope.py`와 `scripts/final_questions/round1.txt`~`round5.txt`입니다. `python scripts/final_scope.py`로 `src/content/final/`을 재생성합니다. 기존 자료는 기존 생성·검증 경로를 그대로 사용합니다. 사용자가 사이트 추가를 요청한 필기본 4개만 `public/materials/lecture-01-notes.pdf`~`lecture-04-notes.pdf`에 원본 그대로 공개합니다. `scripts/import_handouts.py <원본 폴더>`로 복사·메타데이터를 갱신합니다. 그 외 원본 PDF·추출문·검토 렌더 이미지·개인 계정·백업은 공개 저장소에 넣지 않습니다. 현재 CBT는 19쪽 자료를, 모의고사는 필기자료실 4개 전체를 사용합니다. 문제 ID·정답과 기존 기록은 바꾸지 않습니다. 새 편집 원본은 scripts/course_questions/와 scripts/build_course_exam.py이며, 원본 캡처는 scripts/capture_source_figures.py로 재현합니다.
+1~3장 CBT 콘텐츠의 편집 원본은 `scripts/final_scope.py`와 `scripts/final_questions/round1.txt`~`round5.txt`입니다. `python scripts/final_scope.py`로 `src/content/final/`을 재생성합니다. 기존 자료는 기존 생성·검증 경로를 그대로 사용합니다. 사용자가 사이트 추가를 요청한 필기본 4개만 `public/materials/lecture-01-notes.pdf`~`lecture-04-notes.pdf`에 원본 그대로 공개합니다. `scripts/import_handouts.py <원본 폴더>`로 복사·메타데이터를 갱신합니다. 그 외 원본 PDF·추출문·검토 렌더 이미지·개인 계정·백업은 공개 저장소에 넣지 않습니다. 보충 강의 CBT는 19쪽 자료를, 필기본 모의고사는 필기자료실 4개 전체를 사용합니다. 문제 ID·정답과 기존 기록은 바꾸지 않습니다. 새 편집 원본은 scripts/course_questions/와 scripts/build_course_exam.py이며, 원본 캡처는 scripts/capture_source_figures.py로 재현합니다.
 
 ## 저장과 배포
 

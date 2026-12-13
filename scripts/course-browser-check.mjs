@@ -17,7 +17,7 @@ try{
  for(const width of [320,390,768,1440]){
   const context=await browser.newContext({viewport:{width,height:1000},reducedMotion:'reduce'}),page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));
   const overflow=async label=>{await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const extra=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert(extra<=1,`${width} ${label}: ${extra}px overflow`);};
-  await page.goto(base+'#/');await page.getByRole('heading',{name:/PDF 4개 전체를/}).waitFor();assert.equal(await page.locator('.course-document-grid .chapter-card').count(),4);await overflow('home');
+  await page.goto(base+'#/');await page.getByRole('heading',{name:/중간부터 기말까지/}).waitFor();assert.equal(await page.locator('.course-document-grid .chapter-card').count(),6);await overflow('home');
   await page.goto(base+'#/figures');await page.locator('.figure-gallery').waitFor();assert.equal(await page.locator('.figure-card').count(),25);await overflow('gallery');
   for(const f of figures){
    await page.goto(base+'#/figures/'+f.id);await page.locator('h1').filter({hasText:f.title}).waitFor();
@@ -36,9 +36,9 @@ try{
   report.views.push({width,captures:25,noOverflow:true,zoomKeyboard:true,notebookFigures:17,progressPersisted:true});
   // All five rounds at phone and desktop sizes; two intermediate widths above
   // exercise every figure, notebook integration and native zoom behavior.
-  await page.goto(base+'#/mock');await page.getByRole('heading',{name:'종합 모의고사 1~5회차',exact:true}).waitFor();
+  await page.goto(base+'#/mock');await page.getByRole('heading',{name:'수업 필기본 4개',exact:true}).waitFor();
   assert.equal(await page.locator('.assessment-scope li').count(),4);
-  assert.deepEqual(await page.locator('.course-round-grid a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),rounds.map(r=>'#/mock/'+r.id));
+  assert.deepEqual(await page.locator('.catalog-links a[href^="#/mock/course-"]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),rounds.map(r=>'#/mock/'+r.id));
   await overflow('mock source list');
   await page.goto(base+'#/cbt/course-3');await page.getByRole('heading',{name:'응시 설정 · 40문항',exact:true}).waitFor();assert.equal(new URL(page.url()).hash,'#/mock/course-3');
   if(width===390||width===1440)for(let r=0;r<rounds.length;r++){
@@ -88,7 +88,7 @@ try{
    await page.reload();await page.getByRole('heading',{name:old.stem,exact:true}).waitFor();
    assert(await page.locator(`input[value="${old.correctId}"]`).isChecked());
    await page.getByRole('link',{name:'개념 적용 개정판 · 새 회차 선택 →',exact:true}).click();
-   await page.getByRole('heading',{name:'종합 모의고사 1~5회차',exact:true}).waitFor();
+   await page.getByRole('heading',{name:'수업 필기본 4개',exact:true}).waitFor();
    await page.locator('.course-concept-notice').waitFor();
    report.archive.push({width,id:old.id,originalAnswerAndReload:true,newEditionLink:true});
   }

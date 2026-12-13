@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {Link,useNavigate,useParams} from 'react-router-dom';
-import {ArrowRight,BookOpen,Check,Timer} from 'lucide-react';
-import {courseBlueprints,courseQuestions,courseTopics,courseLessons,courseLessonDocument} from '../content';
+import {ArrowRight,Timer} from 'lucide-react';
+import {courseBlueprints,courseQuestions,courseTopics,allLessons, allTopics, comprehensiveBlueprints, cases, lateNotionUnits} from '../content';
 import {useStudy} from '../context';
 import {newDraft,roundQuestions} from '../engine';
 import {updateProfile} from '../storage';
@@ -11,13 +11,79 @@ import { finalsPrepPath } from '../content/finals-prep';
 
 export function CourseFacts(){return <div className="course-facts"><span>PDF 4개 전체 · 169쪽</span><span>22개 장 · 원본 차트·그림 25개</span><span>5회 × 40문항</span><span>강조 개념 25 / 40</span></div>;}
 
+const materials = [
+  ["/lessons?view=chapters", "장별 강의 A~H", "개요·인프라부터 넷플릭스 분석과 회귀까지 28개 단원"],
+  ["/lessons", "1~3장 보충 강의", "19쪽 교안의 표, 계산 과정과 코드 해설"],
+  ["/handouts", "수업 필기자료", "3~6주차 웹 교안, 노션 강의자료와 수업 필기본 원본"],
+  ["/notebook", "필기용 핵심노트", "필기본 4개의 핵심 개념과 22개 장 요약"],
+  ["/figures", "원본 차트 읽기", "차트와 그림 25개의 축, 범례와 해석 순서"],
+  ["/reading", "자료 해석 사례", `표와 그래프 ${cases.length}개로 분모와 관찰 단위 확인`],
+];
+
 export function CourseHome(){
- const {profile,session}=useStudy();const done=courseLessons.filter(l=>profile.progress.some(p=>p.lessonId===l.id&&p.completed)).length;
- const finalsLink = <div className="notice"><Link to={finalsPrepPath}>기말고사 학습실 · 3주차부터 공부하기 <ArrowRight size={14}/></Link></div>;
- return <>{finalsLink}<section className="hero glass final-hero"><div className="hero-copy"><span className="eyebrow">FULL PDF COURSE · 2026.10.21</span><h1>PDF 4개 전체를,<br/><em>그림과 종합 문제로.</em></h1><p>필기노트와 장별 Summary를 읽고, 실제 수업 차트를 확인하세요.<br/>모의고사는 필기본 4개 전체, CBT는 빅데이터1-3장.pdf에서 출제합니다.</p><CourseFacts/><div className="actions"><Link className="button primary" to="/notebook"><BookOpen size={17}/>전체 필기노트</Link><Link className="button" to="/figures">원본 차트 읽기</Link><Link className="button" to="/mock"><Timer size={17}/>모의고사 1~5회</Link></div></div><div className="final-blueprint"><span className="eyebrow">매 회차 · 전체 범위 종합</span><strong>40<small>문항</small></strong><div className="difficulty-bar" aria-label="중하 80%, 중 15%, 상 5%"><span/><span/><span/></div><p>교수님 강조 25문항 · 62.5%</p><p>일반 내용 15문항 · 37.5%</p><small>형광펜 개념 비중을 높인 직접 작성 예상문제</small></div></section>{profile.draft&&<div className="notice">{session.displayName}님, 진행 중인 {profile.draft.title}가 있습니다. <Link to="/quiz">이어서 풀기 →</Link></div>}<section className="stat-grid">{[['완료한 PDF',`${done} / 4개`],['CBT 200 · 모의고사 200','총 400문항'],['원본 차트·그림','25개'],['복습할 오답',`${profile.wrongNotes.filter(w=>!w.resolved).length}문항`]].map(([k,v])=><div className="stat-card glass" key={k}><span>{k}</span><strong>{v}</strong></div>)}</section><section><div className="section-title"><h2>전체 범위 학습</h2><Link to="/notebook?view=summary">22개 장 Summary →</Link></div><div className="final-chapter-grid course-document-grid">{courseLessons.map(l=><Link className="chapter-card panel" key={l.id} to={`/notebook/${courseLessonDocument[l.id]}`}><span className="eyebrow">PDF 전체 필기</span><h2>{l.title}</h2><p>{l.intro}</p><small>{profile.progress.some(p=>p.lessonId===l.id&&p.completed)?'✓ 읽기 완료':`${l.sections.length}개 장 · 원본 그림과 읽는 순서`}</small><ArrowRight size={18}/></Link>)}</div></section><section className="panel final-notice"><h2>이 사이트에서 공부하는 순서</h2><p>빅데이터1-3장.pdf는 보충 강의를 읽고 CBT로 확인하세요. 필기본 PDF 4개는 필기노트·원본 차트로 공부한 뒤 모의고사를 풀어 보세요. CBT와 모의고사 모두 문항별 답안 확인으로 정답·해설을 볼 수 있고, 전체 제출하면 점수와 오답이 기록됩니다.</p><p>문항은 개념을 확인하기 위해 직접 작성했습니다. 실제 교수님 시험 문제나 출제를 보장하는 목록은 아닙니다. 두 자료의 문제은행을 분리했으며 기존 학습 기록도 계속 확인할 수 있습니다.</p><div className="actions"><Link className="button" to="/cbt">1~3장 CBT</Link><Link className="button" to="/guide">범위·출제 구성</Link><Link className="button" to="/lessons">19쪽 보충 강의</Link><Link className="button" to="/account?view=backup">기록 백업</Link></div></section></>;
+  const {profile} = useStudy();
+  const done = allLessons.filter(l=>profile.progress.some(p=>p.lessonId===l.id && p.completed)).length;
+  const attachment = lateNotionUnits.find(u=>u.id==="NTML")!;
+  return <>
+    <section className="hero glass final-hero">
+      <div className="hero-copy">
+        <span className="eyebrow">빅데이터 · 기말고사 대비</span>
+        <h1>중간부터 기말까지<br/><em>전 범위 학습</em></h1>
+        <p>강의와 필기를 읽고, 전 범위 4지선다 문제로 이해한 내용을 확인하세요.</p>
+        <div className="actions">
+          <Link className="button primary" to="/cbt/all-practice">전 범위 CBT <ArrowRight size={16}/></Link>
+          <Link className="button" to="/mock/all-mock"><Timer size={16}/>전 범위 모의고사</Link>
+          <Link className="button" to={finalsPrepPath}>기말고사 학습실</Link>
+        </div>
+      </div>
+      <div className="final-blueprint">
+        <span className="eyebrow">전체 강의 진도</span>
+        <strong>{done}<small> / {allLessons.length}개</small></strong>
+        <progress value={done} max={allLessons.length} aria-label="전체 강의 진도"/>
+        <p><Link to="/records?view=progress">강의별 진도 보기 →</Link></p>
+        <Link to="/wrong">복습할 오답 {profile.wrongNotes.filter(w=>!w.resolved).length}개</Link>
+      </div>
+    </section>
+    {profile.draft && <div className="notice">{profile.draft.title} 풀이 중 · <Link to="/quiz">이어서 풀기 →</Link></div>}
+    <section className="panel handouts-announcement">
+      <div><h2>{attachment.title}</h2><p>노션 첨부자료 37쪽 · 5V, 텍스트 마이닝, 정밀도와 재현율</p></div>
+      <div className="actions">
+        <Link className="button" to="/handouts/late-notion/NTML">핵심 필기</Link>
+        <Link className="button" to="/cbt/late-notion-4">CBT 8문항</Link>
+      </div>
+    </section>
+    <section>
+      <div className="section-title"><h2>학습자료</h2><Link to="/guide">시험 범위·학습 안내 →</Link></div>
+      <div className="final-chapter-grid course-document-grid">
+        {materials.map(([path,title,info])=><Link className="chapter-card panel" key={path} to={path}>
+          <h2>{title}</h2><p>{info}</p><ArrowRight size={18}/>
+        </Link>)}
+      </div>
+      <div className="actions">
+        <Link className="button" to="/handouts/late-notion">노션 강의자료 전체</Link>
+        <Link className="button" to="/cbt">CBT 전체 회차</Link>
+        <Link className="button" to="/mock">모의고사 전체 회차</Link>
+      </div>
+    </section>
+  </>;
 }
 
-export function CourseGuide(){return <><Heading eyebrow="FULL COURSE GUIDE" title="CBT·모의고사 출제 자료 안내" description="서로 다른 자료를 기준으로 공부하도록 두 문제은행을 분리했습니다."/><AssessmentScope section="cbt"/><AssessmentScope section="mock"/><CourseFacts/><section className="panel final-note"><h2>필기본 4개 모의고사 · 모든 회차가 전체 범위입니다</h2><p>5회차 × 40문항, 총 200개의 직접 작성한 4지선다 문제입니다. 각 회차는 환경·개요 10, 빅데이터란 6, 인프라 10, Netflix 14문항을 섞습니다. 단원별 회차가 아닙니다. 전체 세트는 22개 장과 실제 Highlight 주석 44곳의 개념을 다룹니다.</p><h2>교수님 강조 비중</h2><p>회차마다 실제 형광펜을 근거로 한 개념 25문항(62.5%), 일반 내용 15문항(37.5%)입니다. 형광펜이 없는 장도 빠뜨리지 않았습니다. 해설에서 원본 쪽수와 연결 필기를 확인할 수 있습니다.</p><h2>원본 차트와 시험 화면</h2><p>넷플릭스 차트 17개와 환경·운영체제 그림 8개를 원본 PDF에서 캡처했습니다. 필기·차트 읽기에는 축·범례·읽는 순서와 주의를 함께 보여 줍니다. 시험 중에는 원본 그림과 문항에 필요한 조건만 보여 주며, 풀이와 주의 설명은 답안 확인·제출 뒤 공개합니다.</p><h2>시간·난이도·정답 배치</h2><p>회차마다 중하 32·중 6·상 2문항, 정답 1~4번 각각 10문항입니다. 선지 섞기 후에도 균형과 저장된 순서를 유지합니다. 난이도는 출제 목표입니다. 시험 기본 60분은 조절 가능한 연습 설정입니다.</p><h2>기록 보존</h2><p>이번 메뉴 분리는 문제 ID·정답·저장된 풀이를 바꾸지 않습니다. 개정 전 문제와 이전 강의의 기록도 보존했습니다. 새 문제는 별도 ID로 저장되어 예전 점수와 오답의 의미가 바뀌지 않습니다. 계정·진도·응시·오답·북마크·백업은 현재 브라우저의 사용자별 저장소를 계속 사용합니다.</p><div className="actions"><Link className="button primary" to="/notebook">필기노트</Link><Link className="button" to="/figures">원본 차트</Link><Link className="button" to="/cbt">1~3장 CBT</Link><Link className="button" to="/mock">모의고사</Link></div></section></>;}
+export function CourseGuide(){
+  const paper = comprehensiveBlueprints[1];
+  return <>
+    <Heading eyebrow="기말고사 대비" title="시험 범위·학습 안내" description="중간고사 범위를 포함한 전체 수업 자료를 함께 공부합니다."/>
+    <section className="panel final-note">
+      <h2>전 범위 종합 문제</h2>
+      <p>장별 강의와 보충 강의, 필기본, 웹 교안, 노션 자료의 {allTopics.length}개 주제를 모두 포함합니다. CBT와 모의고사는 서로 다른 4지선다 {paper.defaultCount}문항씩입니다. CBT는 시간 제한이 없고 모의고사는 {paper.defaultMinutes}분입니다.</p>
+      <p>문항은 학습용 예상문제입니다. 문항별로 해설을 확인하고 전체 제출 후 오답노트에서 연결 강의로 돌아갈 수 있습니다.</p>
+      <div className="actions"><Link className="button primary" to="/cbt">CBT 전체</Link><Link className="button" to="/mock">모의고사 전체</Link></div>
+      <h2>자료별 복습</h2>
+      <p>웹 교안은 3주차부터 주차별로 범위를 늘리며 복습하세요. 노션 종합 3회차와 5주차 첨부 전용 8문항은 CBT에 있습니다.</p>
+      <p>1~3장 보충 강의 CBT와 필기본 4개 모의고사는 각각 5회 × 40문항입니다. A~H 자료 해석은 같은 사례를 연습과 시험 모드로 풀 수 있고 계산·서술 문제도 포함합니다.</p>
+      <div className="actions"><Link className="button" to="/guide/chapters">장별 강의 안내</Link><Link className="button" to="/review">시험 직전 정리</Link><Link className="button" to="/account?view=backup">기록 백업</Link></div>
+    </section>
+  </>;
+}
 
 export function CourseStart(){
  const {roundId}=useParams();const {profile,session,run,setError}=useStudy();const navigate=useNavigate();

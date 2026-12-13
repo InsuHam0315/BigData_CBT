@@ -17,27 +17,28 @@ try {
     await page.goto(base + "#/handouts");
     await page.getByRole("link", { name: "강의자료 보기", exact: true }).click();
     await page.waitForURL("**/#/handouts/late-notion");
-    await page.getByRole("heading", { name: "11월 이후 노션 강의자료", level: 1, exact: true }).waitFor();
+    await page.getByRole("heading", { name: "노션 강의자료", level: 1, exact: true }).waitFor();
     const units = await page.locator("main .handout-grid a").evaluateAll(links => links.map(link => link.getAttribute("href")));
-    assert.equal(units.length, 8);
-    assert.equal(await page.locator(".late-notion-source-list li").count(), 9);
+    assert.equal(units.length, 9);
+    assert.equal(await page.locator(".late-notion-source-list li").count(), 10);
     await overflow();
     for (const path of units) {
       await page.goto(base + path);
       await page.getByRole("heading", { name: "Summary · 핵심 필기" }).waitFor();
       assert.ok(await page.locator(".late-notion-example table tbody tr").count() >= 2);
-      assert.equal(await page.getByRole("link", { name: "종합 CBT 풀기" }).getAttribute("href"), "#/cbt/late-notion");
+      const attachment = path.endsWith("/NTML");
+      assert.equal(await page.getByRole("link", { name: attachment ? "첨부자료 CBT 풀기" : "종합 CBT 풀기" }).getAttribute("href"), attachment ? "#/cbt/late-notion-4" : "#/cbt/late-notion");
       await overflow();
     }
     await page.goto(base + "#/cbt/late-notion?unit=NT5");
     await page.waitForURL("**/#/handouts/late-notion/NT5");
 
     await page.goto(base + "#/cbt");
-    await page.getByRole("main").getByRole("link", { name: /11월 이후 노션 CBT/ }).click();
-    await page.getByRole("main").getByRole("heading", { name: "11월 이후 노션 CBT", exact: true }).waitFor();
-    assert.equal(await page.locator(".final-round-grid article").count(), 3);
-    await page.getByText("출제에 사용한 PDF 9개", { exact: true }).click();
-    assert.equal(await page.locator(".late-notion-catalog details li").count(), 9);
+    await page.getByRole("main").getByRole("link", { name: /노션 CBT/ }).click();
+    await page.getByRole("main").getByRole("heading", { name: "노션 CBT", exact: true }).waitFor();
+    assert.equal(await page.locator(".final-round-grid article").count(), 4);
+    await page.getByText("출제에 사용한 PDF 10개", { exact: true }).click();
+    assert.equal(await page.locator(".late-notion-catalog details li").count(), 10);
     await overflow();
 
     await page.getByRole("link", { name: "1회차 선택" }).click();
@@ -75,7 +76,7 @@ try {
     await page.getByRole("button", { name: /전체 제출/ }).click();
     await page.getByRole("link", { name: "같은 회차 다시 풀기" }).waitFor();
     assert.equal(await page.getByRole("link", { name: "같은 회차 다시 풀기" }).getAttribute("href"), "#/cbt/late-notion-1");
-    await page.getByRole("link", { name: "11월 이후 노션 CBT 회차 선택" }).click();
+    await page.getByRole("link", { name: "노션 CBT 회차 선택" }).click();
     await page.getByRole("link", { name: "2회차 선택" }).click();
     await page.getByRole("checkbox", { name: "문제 순서 섞기" }).check();
     await page.getByRole("checkbox", { name: "선지 순서 섞기" }).check();

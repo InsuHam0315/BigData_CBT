@@ -14,6 +14,7 @@ export function QuizStart({ mock = false }: { mock?: boolean }) {
   const navigate = useNavigate();
   const base = mock ? "/mock" : "/cbt";
   const round = blueprints.find((b) => b.id === roundId);
+  const caseTitle = `사례형 ${mock ? "모의고사" : "연습"} ${blueprints.findIndex(b=>b.id===roundId)+1}회차`;
   const [minutes, setMinutes] = useState(round?.defaultMinutes ?? 75);
   const [mix, setMix] = useState(profile.settings.shuffle);
   const [starting, setStarting] = useState(false);
@@ -29,7 +30,7 @@ export function QuizStart({ mock = false }: { mock?: boolean }) {
     }
     setStarting(true);
     const draft = newDraft(session.userId, mock ? "exam" : "practice",
-      `${round.title} · ${mock ? "시험" : "연습"}`, roundQuestions(round), minutes, mix);
+      caseTitle, roundQuestions(round), minutes, mix);
     const saved = await run(updateProfile(session.userId, (p) => { p.draft = draft; p.settings.shuffle = mix; }));
     setStarting(false);
     if (saved) navigate("/quiz");
@@ -37,8 +38,8 @@ export function QuizStart({ mock = false }: { mock?: boolean }) {
   return <>
     {round && <Link className="back-link" to={base}>← 전체 회차</Link>}
     <Heading eyebrow={mock ? "COMPREHENSIVE EXAM" : "COMPREHENSIVE PRACTICE"}
-      title={round?.title ?? (mock ? "종합모의고사" : "회차별 종합문제 연습")}
-      description={mock ? "전 범위를 섞은 고정 문제 세트입니다. 문항별 답안 확인으로 해설을 읽고, 전체 제출하면 점수가 기록됩니다." : "이전 자료 보관함의 종합 문제를 연습합니다. 문항별 답안 확인으로 근거와 해설을 읽을 수 있습니다."} />
+      title={round ? caseTitle : (mock ? "종합모의고사" : "회차별 종합문제 연습")}
+      description={mock ? "장별 강의 A~H의 사례를 다루는 회차입니다. 문항별 답안 확인으로 해설을 읽고, 전체 제출하면 점수가 기록됩니다." : "장별 강의 A~H의 자료 해석 문제를 연습합니다. 문항별 답안 확인으로 근거와 해설을 읽을 수 있습니다."} />
     {profile.draft && <div className="notice resume-banner"><Timer size={18} /><span>진행 중: {profile.draft.title}. 새 응시를 시작하면 진행 중 풀이가 교체됩니다.</span><Link className="button" to="/quiz">이어서 풀기</Link></div>}
     {!round ? <>
       <div className="notice">노션 측 4개 자료 전체 · 넷플릭스 심화 포함 · 5회차에 전체 39개 사례를 배분했습니다. 각 회차는 50문항이며 같은 회차의 문제 구성은 유지됩니다.</div>
@@ -46,7 +47,7 @@ export function QuizStart({ mock = false }: { mock?: boolean }) {
         const attempts = profile.attempts.filter((a) => a.title.startsWith(b.title) && a.mode === (mock ? "exam" : "practice"));
         const recent = attempts.at(-1);
         return <article className="panel round-card" key={b.id}>
-          <div className="round-card-top"><span className="round-number">{String(i + 1).padStart(2, "0")}</span><span className="tag">전 범위 종합</span></div>
+          <div className="round-card-top"><span className="round-number">{String(i + 1).padStart(2, "0")}</span><span className="tag">자료 해석</span></div>
           <h2><Link to={`${base}/${b.id}`}>{b.title}</Link></h2>
           <p>{b.description}</p>
           <div className="round-facts"><span>{b.defaultCount}문항 · {b.caseIds.length}개 자료</span><span>{mock ? `${b.defaultMinutes}분 기본` : "시간 제한 없음"}</span></div>
@@ -57,7 +58,7 @@ export function QuizStart({ mock = false }: { mock?: boolean }) {
       <p className="muted">50문항·75분은 사이트의 학습용 구성입니다. 시험 모드의 시간은 회차 준비 화면에서 조절할 수 있습니다.</p>
     </> : <section className="panel round-setup">
       <div className="mode-links"><Link className={`button ${!mock ? "primary" : ""}`} to={`/cbt/${round.id}`} aria-current={!mock ? "page" : undefined}>연습 모드</Link><Link className={`button ${mock ? "primary" : ""}`} to={`/mock/${round.id}`} aria-current={mock ? "page" : undefined}>시험 모드</Link></div>
-      <div className="round-facts"><strong>{round.defaultCount}문항</strong><span>공통 자료 {round.caseIds.length}개</span><span>전 범위 · 고정 구성</span></div>
+      <div className="round-facts"><strong>{round.defaultCount}문항</strong><span>공통 자료 {round.caseIds.length}개</span><span>사례형 · 고정 구성</span></div>
       <p>{mock ? "시간 제한이 있으며 문제마다 답안과 해설을 확인할 수 있습니다." : "문제마다 답안을 확인하고 해설을 읽을 수 있습니다. 시간 제한은 없습니다."} 미응답은 오답으로 채점하고, 서술 답안은 자기 평가 후 점수를 확정합니다.</p>
       <div className="checks">{mock && <label>시험 시간 (분)<input aria-label="시험 시간 (분)" type="number" min={1} max={240} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} /></label>}<label className="checkbox-label"><input type="checkbox" checked={mix} onChange={(e) => setMix(e.target.checked)} />선지 순서 섞기</label></div>
       <div className="notice">문제 구성과 사례 순서는 고정됩니다. 같은 표·그래프에 연결된 문항은 연속해서 제시됩니다.</div>

@@ -16,16 +16,16 @@ try{
   page.on('pageerror',e=>report.errors.push(e.message));
   page.on('response',r=>{if(r.status()>=400)report.errors.push(`${r.status()} ${r.url()}`);});
   const overflow=async label=>{const n=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert(n<=1,`${width} ${label}: ${n}px overflow`);report.overflow.push({width,label,extra:n});};
-  await page.goto(base);await page.getByRole('heading',{name:/PDF 4개 전체를/}).waitFor();
-  assert.equal(await page.locator('.course-document-grid .chapter-card').count(),4);await overflow('home');
+  await page.goto(base);await page.getByRole('heading',{name:/중간부터 기말까지/}).waitFor();
+  assert.equal(await page.locator('.course-document-grid .chapter-card').count(),6);await overflow('home');
   await page.screenshot({path:`test-results/final-home-${width}.png`,fullPage:width===1440});
   for(const mode of ['cbt','mock']){
    await page.goto(`${base}#/${mode}?scope=concept`);
-   await page.getByRole('heading',{name:'종합 CBT 1~5회차',exact:true}).waitFor();
-   assert.equal(await page.locator('.final-round-grid article').count(),5);
+   await page.getByRole('heading',{name:'1~3장 보충 강의',exact:true}).waitFor();
+   assert.equal(await page.locator('.catalog-links a[href^="#/cbt/final-"]').count(),5);
    assert.equal(new URL(page.url()).hash,'#/cbt');
    assert.match(await page.locator('.assessment-scope').innerText(),/빅데이터1-3장.pdf/);
-   assert.deepEqual(await page.locator('.final-round-grid a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),rounds.map(r=>'#/cbt/'+r.id));
+   assert.deepEqual(await page.locator('.catalog-links a[href^="#/cbt/final-"]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),rounds.map(r=>'#/cbt/'+r.id));
    await overflow('concept round list '+mode);
   }
   await page.goto(base+'#/mock/final-3');await page.getByRole('heading',{name:'CBT 3회차',exact:true}).waitFor();assert.equal(new URL(page.url()).hash,'#/cbt/final-3');
@@ -97,7 +97,7 @@ try{
   await page.getByRole('button',{name:'답안 확인',exact:true}).click();
   await page.locator('.choice-correct').waitFor();
   await page.getByRole('link',{name:'개념 적용판 새 회차 선택 →',exact:true}).click();
-  await page.getByRole('heading',{name:'종합 CBT 1~5회차',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'1~3장 보충 강의',exact:true}).waitFor();
   console.log(`Verified ${width}px archived question: original wording + answer retained`);
   await ctx.close();
  }

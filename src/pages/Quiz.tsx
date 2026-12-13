@@ -23,7 +23,7 @@ import {
 } from "../content";
 import type { Attempt, Question, ExamDraft } from "../types";
 import {questionSection, roundStartPath} from "../assessment";
-import { grade, topicStats } from "../engine";
+import { grade, roundQuestions, topicStats } from "../engine";
 import {
   evaluateEssay,
   patchDraft,
@@ -415,7 +415,10 @@ export function Results() {
       (filter === "pending" && a.grades[qid] === null),
   );
   const stats = topicStats([a]);
-  const round = blueprints.find(b => b.questionIds?.length === a.questionIds.length && a.questionIds.every(id => b.questionIds!.includes(id))) ?? blueprints.find(b => a.title.startsWith(b.title));
+  const round = blueprints.find(b => {
+    const ids = roundQuestions(b);
+    return ids.length === a.questionIds.length && a.questionIds.every(id => ids.includes(id));
+  }) ?? blueprints.find(b => a.title.startsWith(b.title));
   const section = questionSection(a.questionIds) ?? (a.mode === "exam" ? "mock" : "cbt");
   const lateNotion = a.questionIds.length > 0 && a.questionIds.every(isLateNotionQuestion);
   return (
@@ -423,7 +426,7 @@ export function Results() {
       <Heading
         eyebrow="RESULT & REFLECTION"
         title={a.title}
-        description={`${a.expired ? "시간 만료로 제출 · " : ""}미응답은 오답. 서술 답안은 자기 평가 결과로 확정합니다.`}
+        description={`${a.expired ? "시간 만료로 제출 · " : ""}미응답은 오답으로 처리합니다.${a.questionIds.some(id=>questionMap[id].kind === "essay") ? " 서술 답안은 자기 평가 후 점수가 확정됩니다." : ""}`}
       />
       <section className="result-summary glass">
         <div>
@@ -455,7 +458,7 @@ export function Results() {
           내 기록
         </Link>
         <Link className="button primary" to={lateNotion ? "/cbt/late-notion" : `/${section}`}>
-          {lateNotion ? "11월 이후 노션 CBT 회차 선택" : section === "finals" ? "기말고사 학습실" : section === "cbt" ? "1~3장 CBT 회차 선택" : "필기본 4개 모의고사 회차 선택"}
+          {lateNotion ? "노션 CBT 회차 선택" : section === "finals" ? "기말고사 학습실" : section === "cbt" ? "CBT 회차 선택" : "모의고사 회차 선택"}
         </Link>
         {round && <Link className="button" to={roundStartPath(round.id, section)}>같은 회차 다시 풀기</Link>}
       </div>

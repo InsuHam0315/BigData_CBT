@@ -2737,3 +2737,9 @@ details summary:hover {
 .related-handouts h2 { font-size:1.2rem; }
 @media(max-width:1100px) { .handout-layout { grid-template-columns:1fr; } .handout-toc { position:static; max-height:none; grid-row:1; } .handout-toc button { width:auto; display:inline-flex; margin:4px; } }
 @media(max-width:760px) { .handout-grid { grid-template-columns:1fr; } .handouts-announcement { align-items:flex-start; flex-direction:column; } .handout-card, .handout-main .panel, .handout-toc { padding:20px; } .handout-preview .section-title { align-items:flex-start; flex-direction:column; gap:12px; } .handout-actions a, .handout-actions .button { width:100%; } }
+
+.catalog-links { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,245px),1fr)); gap: 10px; }
+.catalog-links .button { justify-content: space-between; text-align: left; overflow-wrap: anywhere; }
+.catalog-links small { flex: none; color: var(--muted); }
+.catalog-section .assessment-scope { margin: 18px 0 0; }
+.catalog-section .section-title { flex-wrap: wrap; gap: 10px; }

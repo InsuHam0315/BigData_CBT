@@ -5,24 +5,25 @@ import { lateNotionBlueprints, lateNotionQuestions, lateNotionSources, lateNotio
 import { newDraft, roundQuestions, scoreDraft, shuffle } from "../src/engine";
 
 describe("November Notion CBT", () => {
-  it("uses nine verified source ranges across three distinct comprehensive rounds", () => {
-    expect(lateNotionBlueprints).toHaveLength(3);
-    expect(new Set(lateNotionQuestions.map(q => q.id)).size).toBe(72);
-    expect(new Set(lateNotionQuestions.map(q => q.stem)).size).toBe(72);
+  it("covers three comprehensive rounds and the separate week 5 attachment", () => {
+    expect(lateNotionBlueprints).toHaveLength(4);
+    expect(new Set(lateNotionQuestions.map(q => q.id)).size).toBe(80);
+    expect(new Set(lateNotionQuestions.map(q => q.stem)).size).toBe(80);
     expect(new Set(lateNotionQuestions.flatMap(q => q.sources.map(ref => ref.sourceId))))
       .toEqual(new Set(lateNotionSources.map(source => source.id)));
 
     for (const round of lateNotionBlueprints) {
       const ids = roundQuestions(round);
       const items = ids.map(id => questionMap[id]);
-      expect(ids).toHaveLength(24);
+      const attachment = round.id === "late-notion-4";
+      expect(ids).toHaveLength(attachment ? 8 : 24);
       expect(questionSection(ids)).toBe("cbt");
       expect(assessmentEntryPath("mock", round.id)).toBe(`/cbt/${round.id}`);
-      expect(items.filter(q => sourceMap[q.sources[0].sourceId].role === "primary")).toHaveLength(21);
+      expect(items.filter(q => sourceMap[q.sources[0].sourceId].role === "primary")).toHaveLength(attachment ? 8 : 21);
       expect(lateNotionUnits.map(unit => items.filter(q => q.topic === unit.topic).length))
-        .toEqual(lateNotionUnits.map(() => 3));
+        .toEqual(lateNotionUnits.map(u => u.id === "NTML" ? (attachment ? 8 : 0) : (attachment ? 0 : 3)));
       expect(["A", "B", "C", "D"].map(id => items.filter(q => q.correctId === id).length))
-        .toEqual([6, 6, 6, 6]);
+        .toEqual(attachment ? [2, 2, 2, 2] : [6, 6, 6, 6]);
 
       for (const question of items) {
         expect(new Set(question.choices?.map(choice => choice.text)).size).toBe(4);

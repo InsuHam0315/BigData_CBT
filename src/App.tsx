@@ -5,60 +5,23 @@ import { WebWeek04 } from "./pages/WebWeek04";
 import { WebWeek05 } from "./pages/WebWeek05";
 import { WebWeek06 } from "./pages/WebWeek06";
 import { FinalsPrep } from "./pages/FinalsPrep";
-import { Heading, BookmarkButton } from "./components/UI";
+import { Heading } from "./components/UI";
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
   HashRouter,
   Link,
-  NavLink,
+  Navigate,
   Route,
   Routes,
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import {
-  ArrowRight,
-  BookOpen,
-  Bookmark,
-  ChartNoAxesCombined,
-  Check,
-  CircleUserRound,
-  ClipboardList,
-  Database,
-  FlaskConical,
-  GraduationCap,
-  House,
-  Layers,
-  LogOut,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Moon,
-  Sun,
-  Target,
-  Timer,
-  TriangleAlert,
-  X,
-} from "lucide-react";
+import { ArrowRight, CircleUserRound, Database, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Moon, Sun, TriangleAlert, X } from "lucide-react";
 import { StudyProvider, useStudy } from "./context";
-import {
-  cases,
-  caseMap,
-  lessons,
-  lessonMap,
-  questions,
-  topics,
-} from "./content";
-import {
-  guestSession,
-  readLesson,
-  toggleBookmark,
-  updateProfile,
-} from "./storage";
-import { topicStats } from "./engine";
+import { cases, caseMap, lessons, topics } from "./content";
+import { guestSession, updateProfile } from "./storage";
 import { Code, Materials, Sources } from "./components/Materials";
-import { FinalGuide, LessonEntry } from "./pages/FinalStudy";
-import { finalLessons, finalTopics } from "./content";
+import { LessonEntry } from "./pages/FinalStudy";
 import { Auth, Records, WrongNotes } from "./pages/Records";
 import { Quiz, Results } from "./pages/Quiz";
 import { FocusPracticeStart } from "./pages/QuizStart";
@@ -66,7 +29,7 @@ import { SidebarNav } from "./components/SidebarNav";
 import { Guide } from "./pages/Guide";
 import { Handouts } from "./pages/Handouts";
 import {CourseHome,CourseGuide} from './pages/CourseStudy';
-import {courseLessons} from './content';
+import {allLessons} from './content';
 import "./style.css";
 import "./pages/Quiz.css";
 const Notebook = lazy(() => import('./pages/Notebook'));
@@ -118,7 +81,7 @@ function Shell() {
     window.addEventListener('keydown',close);
     return()=>{window.removeEventListener('keydown',close);previous?.focus();};
   }, [mobile]);
-  const completed = courseLessons.filter(l=>profile.progress.some(p=>p.lessonId===l.id&&p.completed)).length;
+  const completed = allLessons.filter(l=>profile.progress.some(p=>p.lessonId===l.id&&p.completed)).length;
   if (!ready)
     return (
       <div className="loading">
@@ -150,10 +113,10 @@ function Shell() {
           <div className="mini-progress">
             <span>강의 진행</span>
             <b>
-              {completed} / 4개 PDF
+              {completed} / {allLessons.length}개
             </b>
           </div>
-          <progress max={4} value={completed} />
+          <progress max={allLessons.length} value={completed} />
           <p>자료를 읽고, 근거로 답하기.</p>
           <Link to="/account">
             <CircleUserRound size={17} />
@@ -238,11 +201,12 @@ function Shell() {
           </div>
           <Routes>
             <Route path="/" element={<CourseHome />} />
-            <Route path="/archive" element={<><div className="notice archive-notice">이전 자료 보관함 · 아래 자료는 이번 최종 범위와 구분해서 보세요.</div><Home /></>} />
-            <Route path="/archive/guide" element={<Guide />} />
-            <Route path="/archive/review" element={<Review />} />
+            <Route path="/archive" element={<Navigate replace to="/" />} />
+            <Route path="/archive/guide" element={<Navigate replace to="/guide/chapters" />} />
+            <Route path="/archive/review" element={<Navigate replace to="/review" />} />
+            <Route path="/archive/final-guide" element={<Navigate replace to="/guide" />} />
             <Route path="/guide" element={<CourseGuide />} />
-            <Route path="/archive/final-guide" element={<FinalGuide />} />
+            <Route path="/guide/chapters" element={<Guide />} />
             <Route path="/handouts/late-notion/:unitId?" element={<LateNotionHandouts key={location.pathname} />} />
             <Route path="/handouts/web-week-03" element={<WebWeek03 />} />
             <Route path="/handouts/web-week-04" element={<WebWeek04 />} />
@@ -275,7 +239,7 @@ function Shell() {
             />
             <Route path="/wrong" element={<WrongNotes key={session.userId + location.search} />} />
             <Route path="/records" element={<Records />} />
-            <Route path="/review" element={<CourseGuide />} />
+            <Route path="/review" element={<Review />} />
             <Route path="/account" element={<Auth key={session.userId + location.search} />} />
             <Route
               path="*"
@@ -289,282 +253,11 @@ function Shell() {
           </Routes>
         </main>
         <footer>
-          1~3장 CBT · 필기본 4개 모의고사 · 직접 작성한 예상문제{" "}
+          전 범위 CBT · 모의고사 · 직접 작성한 예상문제{" "}
           <span>학습 기록은 현재 브라우저에 보관</span>
         </footer>
       </div>
     </div>
-  );
-}
-function Home() {
-  const { session, profile } = useStudy();
-  const complete = topics.filter(t=>lessons.filter(l=>l.topic===t.id).every(l=>profile.progress.some(p=>p.lessonId===l.id&&p.completed))).length,
-    wrong = profile.wrongNotes.filter((w) => !w.resolved),
-    recent = profile.attempts.at(-1);
-  const stats = topicStats(profile.attempts);
-  const next =
-    profile.lastLessonId ??
-    lessons.find(
-      (l) => !profile.progress.some((p) => p.lessonId === l.id && p.completed),
-    )?.id ??
-    lessons[0].id;
-  return (
-    <>
-      <div className="welcome">
-        <span className="eyebrow">YOUR STUDY SPACE</span>
-        <p>{session.displayName}님, 오늘도 한 개의 근거부터.</p>
-        <span className="tag">4개 주자료 · 중간고사 범위</span>
-      </div>
-      <section className="hero glass">
-        <div className="hero-copy">
-          <div className="hero-kicker">
-            <span className="live-dot" /> 데이터로 이해하는 빅데이터
-          </div>
-          <h1>
-            수업의 핵심부터,
-            <br />
-            <em>표와 코드로 풀어가는</em> 중간고사.
-          </h1>
-          <p>
-            개념을 배우고, 표와 그래프에서 근거를 찾으세요.
-            <br />한 작품의 행부터 추천 행렬까지 이어지는 학습실입니다.
-          </p>
-          <div className="actions">
-            <Link className="button primary" to={`/lessons/${next}`}>
-              {complete ? "이어서 학습" : "첫 강의 시작"}
-              <ArrowRight size={17} />
-            </Link>
-            <Link className="button" to="/reading">
-              데이터 읽어 보기
-              <ChartNoAxesCombined size={17} />
-            </Link>
-          </div>
-          <div className="hero-facts">
-            <span>
-              <BookOpen size={15} />
-              {topics.length}장 · 장별 한 페이지
-            </span>
-            <span>
-              <Database size={15} />
-              {cases.length}개 사례
-            </span>
-            <span>
-              <FlaskConical size={15} />
-              {questions.length}문항
-            </span>
-          </div>
-        </div>
-        <div className="hero-visual">
-          <div className="visual-heading">
-            <span>DATA READING LAB</span>
-            <span className="tag">가상 카탈로그</span>
-          </div>
-          <div className="mini-chart">
-            <div className="mini-bars">
-              <div>
-                <span className="bar-fill" style={{ height: "75%" }} />
-                <b>{caseMap.C24.rows[0].count}</b>
-                <small>Movie</small>
-              </div>
-              <div>
-                <span className="bar-fill violet" style={{ height: "50%" }} />
-                <b>{caseMap.C24.rows[1].count}</b>
-                <small>TV Show</small>
-              </div>
-            </div>
-            <div className="chart-caption">작품 수와 시청 인기는 다를까요?</div>
-          </div>
-          <Link to="/reading?case=C24" className="visual-link">
-            사례 C24에서 근거 찾기
-            <ArrowRight size={16} />
-          </Link>
-        </div>
-      </section>
-      {session.guest && (
-        <div className="guest-note">
-          <CircleUserRound size={18} />
-          <p>
-            게스트로 바로 학습할 수 있어요. 로컬 계정은 같은 브라우저에서
-            사용자별 기록을 나눠 보관합니다.
-          </p>
-          <Link to="/account">
-            로그인 / 가입
-            <ArrowRight size={14} />
-          </Link>
-        </div>
-      )}
-      <section className="stat-grid">
-        {[
-          [
-            "읽은 강의",
-            `${complete} / ${topics.length}장`,
-            "이해의 출발점",
-            BookOpen,
-          ],
-          [
-            "최근 점수",
-            recent?.score === null
-              ? "자기 평가 대기"
-              : recent
-                ? `${recent.score}점`
-                : "기록 없음",
-            "저장된 최근 응시",
-            ChartNoAxesCombined,
-          ],
-          [
-            "응시 기록",
-            `${profile.attempts.length}회`,
-            "연습과 모의고사",
-            Timer,
-          ],
-          [
-            "복습할 오답",
-            `${wrong.length}문항`,
-            "해결 표시 전 항목",
-            ClipboardList,
-          ],
-        ].map(([label, value, sub, Icon]) => {
-          const I = Icon as typeof BookOpen;
-          return (
-            <div className="stat-card glass" key={String(label)}>
-              <I size={19} />
-              <span>{String(label)}</span>
-              <strong>{String(value)}</strong>
-              <small>{String(sub)}</small>
-            </div>
-          );
-        })}
-      </section>
-      <section className="learning-flow">
-        <div className="section-title">
-          <h2>이렇게 공부해 보세요</h2>
-          <span>강의 → 자료 읽기 → 풀이 → 복습</span>
-        </div>
-        <div className="flow-grid">
-          {[
-            [
-              "01",
-              "개념을 이해하기",
-              "쉽게 풀어 쓴 설명과 줄별 코드 해설",
-              "/lessons",
-            ],
-            [
-              "02",
-              "데이터에서 근거 찾기",
-              "축·단위·분모를 확인하는 작은 실습",
-              "/reading",
-            ],
-            [
-              "03",
-              "사례로 연결하기",
-              "전 범위를 섞은 회차별 종합 문제",
-              "/cbt",
-            ],
-            [
-              "04",
-              "틀린 이유 돌아보기",
-              "연결 강의로 돌아가 오해 바로잡기",
-              "/wrong",
-            ],
-          ].map(([n, t, d, path]) => (
-            <Link className="flow-card" key={n} to={path}>
-              <span>{n}</span>
-              <h3>{t}</h3>
-              <p>{d}</p>
-              <ArrowRight size={16} />
-            </Link>
-          ))}
-        </div>
-      </section>
-      <div className="home-bottom">
-        <section>
-          <div className="section-title">
-            <h2>시험 범위, 한눈에</h2>
-            <Link to="/lessons">
-              전체 강의
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-          <div className="topic-grid">
-            {topics.map((t) => {
-              const ls = lessons.filter((l) => l.topic === t.id),
-                done = ls.filter((l) =>
-                  profile.progress.some(
-                    (p) => p.lessonId === l.id && p.completed,
-                  ),
-                ).length;
-              return (
-                <Link
-                  key={t.id}
-                  className="topic-card panel"
-                  to={`/lessons/chapter/${t.id}`}
-                >
-                  <span className="topic-letter">{t.id}</span>
-                  <div>
-                    <h3>{t.title}</h3>
-                    <p>{t.subtitle}</p>
-                    <progress value={done} max={ls.length} />
-                    <small>
-                      {done}/{ls.length} 단원 ·{" "}
-                      {stats[t.id]
-                        ? `${Math.round((stats[t.id].correct / stats[t.id].total) * 100)}% 정답률`
-                        : "아직 응시하지 않음"}
-                    </small>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-        <aside className="today panel">
-          <div className="section-title">
-            <h2>오늘의 학습</h2>
-            <GraduationCap size={22} />
-          </div>
-          {profile.draft && (
-            <Link className="today-row" to="/quiz">
-              <Timer size={18} />
-              <div>
-                <strong>진행 중 풀이</strong>
-                <p>
-                  {profile.draft.title} ·{" "}
-                  {Object.keys(profile.draft.answers).length}/
-                  {profile.draft.questionIds.length} 응답
-                </p>
-              </div>
-              <ArrowRight size={16} />
-            </Link>
-          )}
-          <Link className="today-row" to={`/lessons/${next}`}>
-            <BookOpen size={18} />
-            <div>
-              <strong>{lessonMap[next].title}</strong>
-              <p>이어서 읽을 강의</p>
-            </div>
-            <ArrowRight size={16} />
-          </Link>
-          {wrong.length ? (
-            <Link className="today-row" to="/wrong">
-              <ClipboardList size={18} />
-              <div>
-                <strong>복습할 오답 {wrong.length}개</strong>
-                <p>단위·분모·계산 과정을 확인하세요</p>
-              </div>
-              <ArrowRight size={16} />
-            </Link>
-          ) : (
-            <p className="empty small">
-              아직 오답이 없습니다.
-              <br />
-              사례형 CBT로 첫 기록을 만들어 보세요.
-            </p>
-          )}
-          <div className="notice">
-            종합모의고사 1~5회차 · 회차별 50문항. 시험 시간은 기본 75분에서 조절할 수 있습니다.
-          </div>
-        </aside>
-      </div>
-    </>
   );
 }
 function Reading() {
@@ -577,7 +270,6 @@ function Reading() {
   if (!initial) {
     const visible = cases.filter((c) => kind === "graph" ? !!c.chart : kind === "code" ? !!c.code : kind === "table" ? !c.chart : true);
     return <>
-      <div className="notice archive-notice">이전 가상 데이터 자료입니다. <Link to="/lessons">최종 범위 필기노트 →</Link></div>
       <Heading eyebrow="DATA READING LAB" title={kind === "graph" ? "그래프 자료 읽기" : kind === "code" ? "코드 자료 읽기" : kind === "table" ? "표 중심 자료 읽기" : "자료를 읽고, 근거를 찾기."} description="수업 범위에 맞춘 가상 자료입니다. 각 자료에서 축·단위·분모·코드 순서와 해석의 한계를 확인하세요." />
       <div className="actions catalogue-tabs">{[["", "전체 자료"], ["table", "표 중심"], ["graph", "그래프"], ["code", "코드"]].map(([k, label]) => <Link key={k} className={`button ${kind === k ? "primary" : ""}`} to={k ? `/reading?kind=${k}` : "/reading"} aria-current={kind === k ? "page" : undefined}>{label}</Link>)}</div>
       <p className="muted">{visible.length}개 자료</p>

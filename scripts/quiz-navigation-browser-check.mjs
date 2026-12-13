@@ -6,7 +6,7 @@ const load=async p=>JSON.parse(await readFile(new URL('../src/content/'+p+'.json
 const all=[...await load('course/questions'),...await load('final/questions')];
 const map=Object.fromEntries(all.map(q=>[q.id,q]));
 const base=process.env.CBT_BASE??'http://127.0.0.1:4173/BigData_CBT/';
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true, channel:process.platform === 'win32' ? 'msedge' : undefined});
 const report={views:[],errors:[]};await mkdir('test-results',{recursive:true});
 try {
  for(const width of [320,390,768,1199,1440])for(const roundNumber of [1,2]){

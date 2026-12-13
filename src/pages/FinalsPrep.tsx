@@ -7,6 +7,7 @@ import { webWeek03Path } from "../content/web-week03";
 import { webWeek04Path } from "../content/web-week04";
 import { webWeek05Path } from "../content/web-week05";
 import { webWeek06Path } from "../content/web-week06";
+import { comprehensiveBlueprints } from "../content";
 import { useStudy } from "../context";
 import { newDraft, roundQuestions, shuffle } from "../engine";
 import { updateProfile } from "../storage";
@@ -17,8 +18,9 @@ export function FinalsPrep() {
   const { roundId } = useParams();
   const navigate = useNavigate();
   const { profile, session, run } = useStudy();
-  const round = finalsPrepRounds.find(item => item.id === roundId);
-  const blueprint = finalsPrepBlueprints.find(item => item.id === roundId);
+  const whole = comprehensiveBlueprints.find(item => item.id === roundId);
+  const round = whole ? { ...whole, unitCount: 0, mode: whole.id === "all-mock" ? "exam" as const : "practice" as const } : finalsPrepRounds.find(item => item.id === roundId);
+  const blueprint = whole ?? finalsPrepBlueprints.find(item => item.id === roundId);
   const [shuffleQuestions, setShuffleQuestions] = useState(false);
   const [shuffleChoices, setShuffleChoices] = useState(profile.settings.shuffle);
   const [starting, setStarting] = useState(false);
@@ -41,7 +43,7 @@ export function FinalsPrep() {
   }
 
   if (round && blueprint) return <>
-    <Link className="back-link" to={finalsPrepPath}><ArrowLeft size={15}/>기말고사 학습실</Link>
+    <Link className="back-link" to={round.mode === "practice" ? "/cbt" : "/mock"}><ArrowLeft size={15}/>{round.mode === "practice" ? "CBT 전체" : "모의고사 전체"}</Link>
     <Heading eyebrow="기말고사 대비" title={round.title}
       description={round.mode === "practice"
         ? "시간 제한 없이 풀고 문항별 답안 확인으로 바로 복습합니다."
@@ -49,6 +51,7 @@ export function FinalsPrep() {
     {profile.draft && <div className="notice">진행 중인 풀이가 있습니다. 새로 시작하면 진행 중인 풀이가 교체됩니다. <Link to="/quiz">이어서 풀기</Link></div>}
     <section className="panel setup">
       <h2>4지선다 {blueprint.defaultCount}문항 · {round.mode === "exam" ? `${blueprint.defaultMinutes}분` : "시간 제한 없음"}</h2>
+      {whole && <p>{whole.description}</p>}
       {round.unitCount > 1 && <p>3~{round.unitCount + 2}주차에서 각각 8문항씩 섞었습니다.</p>}
       <label className="check-row"><input type="checkbox" checked={shuffleQuestions} onChange={event => setShuffleQuestions(event.target.checked)}/>문제 순서 섞기</label>
       <label className="check-row"><input type="checkbox" checked={shuffleChoices} onChange={event => setShuffleChoices(event.target.checked)}/>선지 순서 섞기</label>
@@ -71,7 +74,23 @@ export function FinalsPrep() {
   return <>
     <Heading eyebrow="기말고사 대비" title="기말고사 학습실"
       description="강의자료의 핵심 필기와 Summary를 읽고, CBT와 모의고사를 푼 뒤 오답노트에서 복습하세요."/>
-    <div className="notice">3~6주차 웹 교안을 바탕으로 작성한 4지선다 예상문제입니다.</div>
+    <section className="panel">
+      <h2>전 범위 학습자료</h2>
+      <div className="actions">
+        <Link className="button" to="/lessons?view=chapters">A~H 장별 강의</Link>
+        <Link className="button" to="/lessons">1~3장 보충 강의</Link>
+        <Link className="button" to="/notebook">수업 필기노트</Link>
+        <Link className="button" to="/handouts/late-notion">노션 강의자료</Link>
+        <Link className="button" to="/handouts/late-notion/NTML">5주차 첨부 · 빅데이터 분석과 머신러닝</Link>
+        <Link className="button" to="/figures">원본 차트</Link>
+        <Link className="button" to="/reading">자료 해석 사례</Link>
+      </div>
+      <div className="actions">
+        <Link className="button primary" to="/cbt/all-practice">전 범위 종합 CBT</Link>
+        <Link className="button" to="/mock/all-mock">전 범위 종합 모의고사</Link>
+      </div>
+    </section>
+    <h2>3~6주차 웹 교안</h2>
     <section className="panel handouts-announcement">
       <div><h2>3주차 · 넷플릭스와 타이타닉 EDA</h2><p>핵심 필기, 집계표, 차트, Summary</p></div>
       <Link className="button primary" to={webWeek03Path}><BookOpen size={16}/>3주차 강의자료·필기 열기</Link>

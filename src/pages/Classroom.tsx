@@ -67,7 +67,7 @@ export function Classroom() {
     void run(readLesson(session.userId,legacy?.id??chapterLessons[0].id));
     if(target){const frame=requestAnimationFrame(()=>{const element=document.getElementById(target);const details=element?.closest('details');if(details)details.open=true;element?.scrollIntoView({block:'start'});});return()=>cancelAnimationFrame(frame);}
   },[location.pathname,location.search,session.userId]);
-  if(token&&!topic)return <div className="empty"><h1>강의를 찾을 수 없습니다.</h1><Link to="/lessons">강의실로</Link></div>;
+  if(token&&!topic)return <div className="empty"><h1>강의를 찾을 수 없습니다.</h1><Link to="/lessons?view=chapters">강의실로</Link></div>;
   if(!topic){
     const visible=topics.filter(t=>lessons.filter(l=>l.topic===t.id).some(l=>`${l.title} ${l.tags.join(' ')} ${[...l.sections,...l.additionalSections,...l.corrections].map(s=>s.heading+' '+s.body.join(' ')).join(' ')}`.toLowerCase().includes(query.toLowerCase())));
     return <><Heading eyebrow="CLASSROOM" title="장별 강의실" description="원본 강의자료 4개를 대조한 A~H 8개 장입니다. 장마다 한 페이지에서 읽고, 원자료 기반 설명과 추가 해설·가상 사례를 구분해 공부하세요."/>
@@ -81,7 +81,7 @@ export function Classroom() {
   const chapterNumber=topics.indexOf(topic)+1;
   const done=chapterLessons.every(l=>profile.progress.some(p=>p.lessonId===l.id&&p.completed));
   const toc=<>{chapterLessons.map(l=><div className="chapter-toc-group" key={l.id}><button onClick={()=>jump(l.id)}>{l.title}</button>{l.sections.map((s,i)=><button key={s.heading} className="chapter-toc-detail" onClick={()=>jump(`${l.id}-section-${i}`)}>{s.heading}</button>)}{l.corrections.length>0&&<button className="chapter-toc-detail" onClick={()=>jump(`${l.id}-corrections`)}>추가 해설·정정</button>}<button className="chapter-toc-detail" onClick={()=>jump(`${l.id}-additional`)}>추가 해설·코드·도식</button><button className="chapter-toc-detail" onClick={()=>jump(`${l.id}-self-checks`)}>자가 점검</button></div>)}<button onClick={()=>jump('chapter-practice')}>가상 사례·풀이</button><button onClick={()=>jump('chapter-finish')}>진도·읽기 완료로 이동</button></>;
-  return <><div id="chapter-top" className="lesson-top"><Link to="/lessons">← 장별 강의실</Link><Link to={`/practice?topic=${topic.id}`}>이 장 문제 연습 →</Link></div>
+  return <><div id="chapter-top" className="lesson-top"><Link to="/lessons?view=chapters">← 장별 강의실</Link><Link to={`/practice?topic=${topic.id}`}>이 장 문제 연습 →</Link></div>
     <Heading eyebrow={`CHAPTER ${chapterNumber} · ${topic.id}`} title={`${chapterNumber}장 · ${topic.title}`} description="이 페이지에서 장 전체를 읽을 수 있습니다. 목차에서 원하는 내용으로 이동하고, 본문과 코드·자가 점검을 이어서 확인하세요."/>
     <div className="source-legend panel"><strong>원자료와 함께 보는 기준</strong><p>원본 PDF의 실제 페이지 순서로 출처를 표시했습니다. 본문은 원자료 내용을 풀어 쓴 설명이며, 표지·목차·반복 코드 준비는 묶어서 다룹니다.</p><div className="source-legend-items"><span className="content-label">원자료 기반 설명</span><span className="content-label correction-label">추가 해설·정정</span><span className="content-label synthetic-label">학습용 가상 자료</span></div><p className="muted">원자료에 소개된 기업·수치·제품은 자료의 시점과 조건에 따른 예입니다. 사이트의 가상 사례·예상문제·재구성 코드는 별도로 표시합니다.</p></div>
     <div className="lesson-layout chapter-layout"><article className="lesson-article chapter-article panel" key={topic.id}>

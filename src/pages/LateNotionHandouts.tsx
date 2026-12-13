@@ -38,9 +38,10 @@ function TitanicFigures() {
 export function LateNotionHandoutLink() {
   return <section className="panel handouts-announcement">
     <div>
-      <h2>11월 이후 노션 강의자료</h2>
-      <p>타이타닉부터 Spark까지 · 노션 PDF 7개와 Spark 보충 PDF 2개 기반</p>
+      <h2>노션 강의자료</h2>
+      <p>타이타닉부터 Spark까지 · 노션 자료 7개와 5주차 첨부 PDF, Spark 보충 PDF 2개 기반</p>
     </div>
+    <Link className="button" to={lateNotionHandoutsPath + "/NTML"}>5주차 첨부 · 빅데이터 분석과 머신러닝</Link>
     <Link className="button primary" to={lateNotionHandoutsPath}><BookOpen size={16}/>강의자료 보기 <ArrowRight size={16}/></Link>
   </section>;
 }
@@ -50,9 +51,11 @@ function LateNotionHandoutUnit({unit}: {unit: typeof lateNotionUnits[number]}) {
   const done = profile.progress.some(entry => entry.lessonId === unit.id && entry.completed);
   const example = lateNotionExamples[unit.id];
   return <>
-    <Link className="back-link" to={lateNotionHandoutsPath}><ArrowLeft size={15}/>11월 이후 노션 강의자료</Link>
+    <Link className="back-link" to={lateNotionHandoutsPath}><ArrowLeft size={15}/>노션 강의자료</Link>
     <Heading eyebrow="수업 필기자료" title={unit.title} description={unit.summary}/>
     <div className="actions">
+      {unit.id === "NT5" && <Link className="button" to={lateNotionHandoutsPath + "/NTML"}>5주차 첨부 · 빅데이터 분석과 머신러닝</Link>}
+      {unit.id === "NTML" && <Link className="button primary" to="/cbt/late-notion-4">첨부자료 CBT 8문항</Link>}
       <BookmarkButton targetId={unit.id} kind="lesson"/>
       <button type="button" onClick={() => void run(readLesson(session.userId, unit.id, !done))}>
         {done ? "읽기 완료 해제" : "읽기 완료"}
@@ -77,7 +80,7 @@ function LateNotionHandoutUnit({unit}: {unit: typeof lateNotionUnits[number]}) {
       </section>
       <ChapterSummary items={example.summary.map(([term, meaning]) => ({ term, meaning }))}/>
       <div className="actions">
-        <Link className="button primary" to="/cbt/late-notion">종합 CBT 풀기 <ArrowRight size={16}/></Link>
+        <Link className="button primary" to={unit.id === "NTML" ? "/cbt/late-notion-4" : "/cbt/late-notion"}>{unit.id === "NTML" ? "첨부자료 CBT 풀기" : "종합 CBT 풀기"} <ArrowRight size={16}/></Link>
         {profile.draft && <Link className="button" to="/quiz">이어서 풀기</Link>}
       </div>
     </article>
@@ -90,15 +93,15 @@ export function LateNotionHandouts() {
   if (unit) return <LateNotionHandoutUnit unit={unit}/>;
   if (unitId) return <section className="empty panel">
     <h1>강의자료를 찾을 수 없습니다.</h1>
-    <Link className="button" to={lateNotionHandoutsPath}>11월 이후 강의자료 목록</Link>
+    <Link className="button" to={lateNotionHandoutsPath}>노션 강의자료 목록</Link>
   </section>;
 
   return <>
     <Link className="back-link" to="/handouts"><ArrowLeft size={15}/>수업 필기자료실</Link>
-    <Heading eyebrow="수업 필기자료" title="11월 이후 노션 강의자료"
-      description="노션 PDF 7개와 Spark 보충 PDF 2개를 바탕으로 만든 개념 필기, 비교표, 실습 풀이 예제입니다."/>
+    <Heading eyebrow="수업 필기자료" title="노션 강의자료"
+      description="노션 자료 7개와 5주차 첨부 PDF, Spark 보충 PDF 2개를 바탕으로 만든 개념 필기, 비교표, 실습 풀이 예제입니다."/>
     <div className="actions">
-      <Link className="button" to="/cbt/late-notion">종합 CBT 1~3회차 <ArrowRight size={16}/></Link>
+      <Link className="button" to="/cbt/late-notion">노션 CBT 전체 <ArrowRight size={16}/></Link>
     </div>
     <div className="handout-grid">
       {lateNotionUnits.map(item => {
