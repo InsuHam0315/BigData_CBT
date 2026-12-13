@@ -23,6 +23,7 @@ function current(to: string, path: string, search: string) {
     return target===(topic?`/lessons/chapter/${topic}`:path);
   }
   if (target !== path) return false;
+  if (target === "/notebook") return (new URLSearchParams(search).get("view")==="summary") === !!query;
   const actual = new URLSearchParams(search), expected = new URLSearchParams(query);
   return [...actual].every(([k, v]) => expected.get(k) === v) && [...expected].every(([k, v]) => actual.get(k) === v);
 }
@@ -44,7 +45,7 @@ export function SidebarNav() {
       ...lateNotionUnits.map(unit=>({label:unit.title,to:`/handouts/late-notion/${unit.id}`,completed:completed(unit.id)})),
       ...handouts.map(d=>({label:`PDF ${d.number} · ${d.title}`,to:`/handouts/${d.id}`}))
     ] },
-    { id: "notebook", label: "필기용 핵심노트", path: "/notebook", Icon: BookOpen, items: [{label: "PDF 전체 필기", to: "/notebook"}, ...handouts.map(d=>({label:`${d.number}. ${d.title}`,to:`/notebook/${d.id}`})), {label:"모든 장 Summary",to:"/notebook?view=summary"}] },
+    { id: "notebook", label: "필기용 핵심노트", path: "/notebook", Icon: BookOpen, items: [{label: "전 범위 핵심노트 전체", to: "/notebook"}, ...topics.map(t=>({label:`${t.id} · ${t.title}`,to:`/notebook/${t.id}`})), {label:"모든 장 Summary",to:"/notebook?view=summary"}] },
     { id: "figures", label: "차트·자료 해석", path: "/figures", Icon: ChartNoAxesCombined, items: [{label:"자료 해석 사례 39개", to:"/reading"},{label:"원본 차트·그림 25개",to:"/figures"},...figures.map(f=>({label:f.title,to:`/figures/${f.id}`}))] },
     { id: "cbt", label: "CBT", path: "/cbt", Icon: FlaskConical, items: [] },
     { id: "mock", label: "모의고사", path: "/mock", Icon: Timer, items: [] },

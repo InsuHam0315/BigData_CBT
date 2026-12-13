@@ -54,7 +54,7 @@ function Unit({ lesson:l,number }: { lesson: ChapterLesson; number:number }) {
     <QuickCheck lesson={l}/><LessonSelfChecks lesson={l}/><LessonSummary lesson={l}/>
     {!!l.sources.length&&<Sources refs={l.sources} supplements={l.supplements}/>}
     {l.chapter!==l.topic&&<Link className="button" to={l.id.startsWith("W")?`/handouts/web-week-${l.id.slice(1)}`:`/handouts/late-notion/${l.id}`}>관련 수업 필기 보기 →</Link>}
-    <div className="chapter-unit-progress"><button onClick={()=>void run(readLesson(session.userId,l.id,!done))}><Check size={15}/>{done?'이 단원 읽기 완료 해제':'이 단원 읽기 완료'}</button></div>
+    <div className="chapter-unit-progress"><Link className="button" to={`/notebook/${l.chapter}?chapter=${l.id}`}>이 단원 핵심노트</Link><button onClick={()=>void run(readLesson(session.userId,l.id,!done))}><Check size={15}/>{done?'이 단원 읽기 완료 해제':'이 단원 읽기 완료'}</button></div>
   </div>;
 }
 
@@ -86,7 +86,7 @@ export function Classroom() {
   const chapterNumber=topics.indexOf(topic)+1;
   const done=chapterLessons.every(l=>profile.progress.some(p=>p.lessonId===l.id&&p.completed));
   const toc=<>{chapterLessons.map(l=><div className="chapter-toc-group" key={l.id}><button onClick={()=>jump(l.id)}>{l.title}</button>{l.sections.map((s,i)=><button key={s.heading} className="chapter-toc-detail" onClick={()=>jump(s.anchor ?? `${l.id}-section-${i}`)}>{s.heading}</button>)}{textbookRoutes.filter(r=>r.home===l.id).map(r=><button key={r.book.id} className="chapter-toc-detail" onClick={()=>jump(r.book.id)}>교재 {r.book.title.split(" · ")[0]} 연결·핵심 필기</button>)}{l.corrections.length>0&&<button className="chapter-toc-detail" onClick={()=>jump(`${l.id}-corrections`)}>추가 해설·정정</button>}<button className="chapter-toc-detail" onClick={()=>jump(`${l.id}-additional`)}>추가 해설·코드·도식</button><button className="chapter-toc-detail" onClick={()=>jump(`${l.id}-self-checks`)}>자가 점검</button></div>)}<button onClick={()=>jump('chapter-practice')}>예제·풀이</button><button onClick={()=>jump('chapter-finish')}>진도·읽기 완료로 이동</button></>;
-  return <><div id="chapter-top" className="lesson-top"><Link to="/lessons">← 장별 강의실</Link><Link to={`/practice?chapter=${topic.id}`}>이 장 문제 연습 →</Link></div>
+  return <><div id="chapter-top" className="lesson-top"><Link to="/lessons">← 장별 강의실</Link><Link to={`/notebook/${topic.id}`}>이 장 핵심노트</Link><Link to={`/practice?chapter=${topic.id}`}>이 장 문제 연습 →</Link></div>
     {profile.draft&&<div className="notice">{profile.draft.title} 풀이 중 · <Link to="/quiz">이어서 풀기</Link></div>}
     <Heading eyebrow={`CHAPTER ${chapterNumber} · ${topic.id}`} title={`${chapterNumber}장 · ${topic.title}`} description="이 페이지에서 장 전체를 읽을 수 있습니다. 목차에서 원하는 내용으로 이동하고, 본문과 코드·자가 점검을 이어서 확인하세요."/>
     <div className="source-legend panel"><strong>원자료와 함께 보는 기준</strong><p>본문마다 원자료의 쪽수 또는 웹 교안의 절을 표시했습니다. 같은 주제에서 다른 자료의 예시를 함께 비교할 수 있습니다.</p><div className="source-legend-items"><span className="content-label">원자료 기반 설명</span><span className="content-label correction-label">추가 해설·정정</span><span className="content-label synthetic-label">학습용 가상 자료</span></div><p className="muted">원자료에 소개된 기업·수치·제품은 자료의 시점과 조건에 따른 예입니다. 사이트의 가상 사례·예상문제·재구성 코드는 별도로 표시합니다.</p></div>

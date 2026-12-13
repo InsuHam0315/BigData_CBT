@@ -15,23 +15,27 @@ export const chapters = [
   { id: "L", title: "Spark와 분산 군집화", subtitle: "RDD의 지연 평가와 캐싱, Hadoop과 Spark의 K-Means 비교" },
 ];
 
-type Section = SourceSection & { anchor?: string; webSection?: string };
+type Section = SourceSection & { anchor?: string; webSection?: string; pairs?: [string,string][] };
 export type ChapterLesson = Omit<Lesson, "sections"> & { chapter: string; sections: Section[] };
 type Note = { title: string; pages?: string; points: readonly (readonly string[])[] };
+function selectPairs(note: Note, take?: number[]): [string,string][] {
+  return note.points.filter((_, i) => !take || take.includes(i)).map(([term,text]) => [term,text]);
+}
 function web(sourceId: string, note: Note, take?: number[]): Section {
   const [first, last = first] = note.pages?.split(" ")[0].split("–").map(Number) ?? [];
   const pages = first ? Array.from({ length: last - first + 1 }, (_, i) => first + i) : [];
+  const pairs = selectPairs(note, take);
   return {
     heading: note.title.replace(/^[\d.·–]+ /, ""),
     webSection: pages.length ? undefined : note.title.split(" ")[0],
     source: { sourceId, pages },
-    body: note.points.filter((_, i) => !take || take.includes(i)).map(([k,v]) => k + " · " + v),
+    pairs, body: pairs.map(([k,v]) => k + " · " + v),
   };
 }
 function notion(id: string, index: number, take?: number[]): Section {
   const note = lateNotionUnits.find(unit => unit.id === id)!.notes[index];
-  return { heading: note.title, source: note.ref,
-    body: note.points.filter((_, i) => !take || take.includes(i)).map(([k,v]) => k + " · " + v) };
+  const pairs = selectPairs(note, take);
+  return { heading: note.title, source: note.ref, pairs, body: pairs.map(([k,v]) => k + " · " + v) };
 }
 function textbook(chapter: number, index: number, heading: string, take?: number[]): Section {
   const l = finalLessons[chapter - 1], s = l.sections[index];

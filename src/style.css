@@ -1051,6 +1051,8 @@ progress::-moz-progress-bar {
 }
 .lesson-top {
   display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 22px;
@@ -2649,7 +2651,7 @@ details summary:hover {
 .chapter-article .lesson-body-section h3 { font-size:23px; line-height:1.6; }
 .lesson-terms table { min-width:480px; white-space:normal; table-layout:fixed; overflow-wrap:anywhere; }
 .lesson-terms th:first-child { width:24%; }
-.chapter-unit-progress { text-align:right; margin:24px 0 36px; }
+.chapter-unit-progress { display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; text-align:right; margin:24px 0 36px; }
 .chapter-unit-progress button { font-size:14px; }
 .chapter-practice { border-top:1px solid var(--line); padding:18px 0; }
 .chapter-practice summary { cursor:pointer; font-size:17px; font-weight:650; }

@@ -2,12 +2,12 @@ import data from './content/notebook.json';
 
 type Evidence = {pages: number[]; highlightIds: string[]};
 export type NotePoint = Evidence & {term: string; meaning: string};
-export type NoteBlock = Evidence & {id: string} & (
+export type NoteBlock = Evidence & {id: string; link?: {to:string; label:string}} & (
   {kind:'note';term:string;meaning:string;points:string[];correction?:{text:string;url:string|null}} |
   {kind:'table';title:string;columns:string[];rows:(Evidence&{cells:string[]})[];note:string} |
   {kind:'flow';title:string;steps:string[];note:string}
 );
-export type NoteSection={id:string;title:string;pages:number[];blocks:NoteBlock[]};
+export type NoteSection={id:string;figureId?:string;title:string;pages:number[];blocks:NoteBlock[]};
 export type NoteChapter={id:string;title:string;sectionIds:string[];points:NotePoint[]};
 export type NoteDocument={id:string;title:string;number:number;filename:string;sourceSha256:string;pageCount:number;highlightCount:number;sections:NoteSection[];chapters:NoteChapter[];excludedPages:{page:number;reason:string}[]};
 export const notebookDocuments=data.documents as NoteDocument[];

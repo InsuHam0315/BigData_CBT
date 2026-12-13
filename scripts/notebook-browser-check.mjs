@@ -13,7 +13,37 @@ try{
   const page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));
   const overflow=async label=>{await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));assert(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)<=1,`${width}px ${label} overflow`);};
   await page.goto(base+'#/notebook');await page.getByRole('heading',{name:'필기할 문장만, 또렷하게.',exact:true}).waitFor();
-  assert.equal(await page.locator('.notebook-card').count(),4);await overflow('index');
+  assert.equal(await page.locator('.notebook-card').count(),12);
+  assert.equal(await page.locator('.notebook-card li').count(),41);
+  const labels=async id=>page.locator('#nav-'+id+' a span').allTextContents();
+  assert.deepEqual((await labels('notebook')).slice(1,-1),(await labels('lessons')).slice(1));await overflow('index');
+  const unitIds=[];
+  let charts=0;
+  for(const id of 'ABCDEFGHIJKL'){
+   await page.goto(base+'#/notebook/'+id);
+   await page.locator('.notebook-book-tabs [aria-current="page"]').filter({hasText:id}).waitFor();
+   const units=await page.locator('.notebook-chapter').evaluateAll(nodes=>nodes.map(n=>n.id));
+   unitIds.push(...units);
+   assert.equal(await page.locator('.chapter-summary').count(),units.length);
+   charts+=await page.locator('.source-figure').count();
+   if('IJKL'.includes(id)){
+    assert(await page.locator('.note-table').count()>=units.length);
+    assert(await page.locator('.note-flow').count()>=units.length);
+    assert.equal(await page.locator('.teacher-badge').count(),0);
+   }
+   await overflow('chapter '+id);
+   if(id==='K'&&(width===390||width===1440))await page.screenshot({path:`test-results/notes-K-${width}.png`});
+  }
+  assert.equal(new Set(unitIds).size,41);
+  assert.equal(charts,25);
+  await page.goto(base+'#/notebook?view=all');
+  await page.locator('#NT121').waitFor();
+  await page.getByLabel('필기 내용 검색').fill('Combiner');
+  await page.locator('#A1').waitFor({state:'detached'});
+  await page.locator('#W06 .notebook-jumps a').click();
+  await page.locator('.chapter-unit#W06 .chapter-unit-progress a').click();
+  await page.locator('.notebook-chapter#W06').waitFor();
+  assert(page.url().endsWith('#/notebook/K?chapter=W06'));
   for(const doc of documents){
    await page.goto(base+'#/notebook/'+doc.id);await page.getByRole('heading',{name:doc.title+' · 필기노트',exact:true}).waitFor();
    assert.equal(await page.locator('.notebook-chapter').count(),doc.chapters.length);
@@ -25,9 +55,9 @@ try{
    for(const link of await page.locator('.notebook-evidence').all())assert.match(await link.getAttribute('href'),new RegExp(`^#/handouts/${doc.id}\\?page=\\d+$`));
   }
   await page.goto(base+'#/notebook?view=summary');await page.getByRole('heading',{name:'모든 장 Summary',exact:true}).waitFor();
-  assert.equal(await page.locator('.chapter-summary').count(),22);assert.equal(await page.locator('.note-entry,.note-table,.note-flow').count(),0);await overflow('all summaries');
+  assert.equal(await page.locator('.chapter-summary').count(),41);assert.equal(await page.locator('.note-entry,.note-table,.note-flow').count(),0);await overflow('all summaries');
   await page.getByRole('button',{name:'필기 복사',exact:true}).click();await page.getByText('현재 보이는 필기 내용을 복사했습니다.',{exact:true}).waitFor();
-  const copied=await page.evaluate(()=>navigator.clipboard.readText());assert(copied.includes('Summary'));assert(copied.includes('머신러닝'));assert(!copied.includes('게스트'));
+  const copied=await page.evaluate(()=>navigator.clipboard.readText());assert(copied.includes('Summary'));assert(copied.includes('Combiner')&&copied.includes('K-Means'));assert(!copied.includes('게스트'));
   await page.goto(base+'#/notebook/bigdata');await page.getByText('Veracity · 신뢰성',{exact:true}).waitFor();
   await page.getByLabel('교수님 강조만',{exact:true}).check();await page.waitForURL(/highlight=1/);
   await page.getByText('Veracity · 신뢰성',{exact:true}).waitFor({state:'hidden'});
@@ -56,8 +86,8 @@ try{
   await page.goto(base+'#/notebook/netflix?view=summary');await page.getByRole('heading',{name:'Netflix 데이터 분석 · Summary',exact:true}).waitFor();
   if(width===390||width===1440)await page.screenshot({path:`test-results/notebook-summary-${width}.png`,fullPage:true,animations:'disabled'});
   await page.goto(base+'#/notebook/not-a-document');await page.getByRole('heading',{name:'이 필기노트를 찾을 수 없습니다.',exact:true}).waitFor();
-  report.viewports.push({width,documents:4,chapterSummaries:22,allSourceSections:true,search:true,teacherFilter:true,copy:true,finalSummaries:3,noPageOverflow:true});
-  console.log(`Verified notebook ${width}px: all four documents, 22 summaries, search, teacher filter, copy, final chapter summaries`);
+  report.viewports.push({width,documents:4,chapterSummaries:41,allSourceSections:true,search:true,teacherFilter:true,copy:true,finalSummaries:3,noPageOverflow:true});
+  console.log(`Verified notebook ${width}px: all four documents, 41 summaries, search, teacher filter, copy, final chapter summaries`);
   await context.close();
  }
  assert.deepEqual(report.errors,[]);

@@ -4,8 +4,13 @@
 .notebook-intro h1 { word-break: keep-all; }
 .notebook-page .button { min-width: 0; max-width: 100%; white-space: normal; }
 .notebook-book-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0; }
-.notebook-book-tabs .button { font-size: .92rem; }
-.notebook-book-tabs .button span { font-size: .76rem; opacity: .7; }
+.notebook-book-tabs .button { font-size: .92rem; min-width: 42px; padding: 8px; }
+.notebook-jumps { display:flex; gap:16px; flex-wrap:wrap; margin:14px 0 20px; font-size:.88rem; }
+.notebook-chapter-title .notebook-jumps { margin-bottom:0; color:var(--accent); }
+.notebook-card a:not(.button):hover { color:var(--accent); text-decoration:underline; }
+.notebook-page { overflow-wrap:anywhere; }
+.notebook-blocks { grid-template-columns:minmax(0,1fr); }
+.notebook-toc nav[hidden] { display:none; }
 .notebook-welcome { display: flex; align-items: center; gap: 30px; padding: 30px; border-top: 3px solid var(--accent); }
 .notebook-welcome h2 { margin: 10px 0; }
 .notebook-welcome p { color: var(--muted); max-width: 66ch; }
@@ -77,8 +82,8 @@
  .notebook-welcome { flex-direction: column; align-items: flex-start; gap: 16px; }
 }
 @media(max-width:600px) {
- .notebook-book-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
- .notebook-book-tabs .button { font-size: .8rem; padding: 10px 7px; }
+ .notebook-book-tabs { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; }
+ .notebook-book-tabs .button { min-width:0; font-size: .8rem; padding: 10px 7px; }
  .notebook-card-grid { grid-template-columns: minmax(0,1fr); }
  .notebook-card,.notebook-welcome { padding: 22px; }
  .notebook-chapter { padding: 20px 16px; }
@@ -97,7 +102,7 @@
  @page { size: A4; margin: 17mm; }
  body:has(.notebook-page) { color: #111; background: white; }
  body:has(.notebook-page) .sidebar,body:has(.notebook-page) .topbar,body:has(.notebook-page) footer,body:has(.notebook-page) .skip,
- .notebook-page .notebook-book-tabs,.notebook-page .notebook-toolbar,.notebook-page .notebook-feedback,.notebook-page .notebook-toc,.notebook-page .back-link { display: none !important; }
+ .notebook-page .notebook-jumps,.notebook-page .notebook-book-tabs,.notebook-page .notebook-toolbar,.notebook-page .notebook-feedback,.notebook-page .notebook-toc,.notebook-page .back-link { display: none !important; }
  body:has(.notebook-page) .app-shell,body:has(.notebook-page) .main-wrap { display: block; margin: 0; width: 100%; }
  body:has(.notebook-page) #main { padding: 0; margin: 0; max-width: none; }
  .notebook-page { --text:#111; --muted:#444; --surface:white; --surface-alt:#f3f3f3; --accent:#125f54; --violet:#554281; --line:#ccc; --line-strong:#bbb; --marker:#584500; --marker-fill:#fff1a8; font-size: 11pt; }
