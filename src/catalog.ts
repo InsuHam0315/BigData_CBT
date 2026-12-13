@@ -3,10 +3,13 @@ import { finalsPrepBlueprints, finalsPrepPath } from "./content/finals-prep";
 
 export function assessmentCatalog(section: "cbt" | "mock") {
   const practice = section === "cbt";
-  const whole = comprehensiveBlueprints[practice ? 0 : 1];
+  const whole = comprehensiveBlueprints
+    .filter(b => b.mode === (practice ? "practice" : "exam"))
+    .sort((a, b) => a.number - b.number)
+    .map(b => ({ ...b, label: b.title, to: `/${section}/${b.id}` }));
   const weeks = finalsPrepBlueprints.filter(b => b.id.endsWith(practice ? "-practice" : "-mock"));
   return {
-    whole: { label: whole.title, to: `/${section}/${whole.id}`, ...whole },
+    whole,
     groups: [
       { title: "웹 교안", items: weeks.map(b => ({ label: b.title, to: `${finalsPrepPath}/${b.id}`, count: b.defaultCount })) },
       ...(practice ? [{ title: "노션 강의자료", items: lateNotionBlueprints.map(b => ({

@@ -4,7 +4,7 @@
 
 중간고사 범위를 포함한 전체 강의 48개의 진도와 기록을 함께 관리합니다. 왼쪽 메뉴에서 장별 강의, 수업 필기자료, 필기용 핵심노트, 차트·자료 해석을 선택할 수 있습니다.
 
-- [CBT](https://insuham0315.github.io/BigData_CBT/#/cbt)와 [모의고사](https://insuham0315.github.io/BigData_CBT/#/mock)의 전 범위 회차는 28개 주제를 다루는 서로 다른 4지선다 40문항씩입니다. CBT는 시간 제한이 없고 모의고사는 60분입니다.
+- [CBT](https://insuham0315.github.io/BigData_CBT/#/cbt)와 [모의고사](https://insuham0315.github.io/BigData_CBT/#/mock)의 전 범위 회차는 각각 5회입니다. 매회 28개 주제를 다루는 4지선다 40문항이며, 10회 전체에서 중복 없이 400문항을 풉니다. CBT는 시간 제한이 없고 모의고사는 60분입니다.
 - 웹 교안 3~6주차, 노션 종합 3회차, 1~3장 보충 강의 CBT 5회차, 필기본 모의고사 5회차를 자료별로 선택할 수 있습니다. A~H 자료 해석은 계산·서술을 포함한 5개 회차를 연습과 시험 모드로 제공합니다.
 - [5주차 노션 첨부 필기](https://insuham0315.github.io/BigData_CBT/#/handouts/late-notion/NTML)와 [전용 CBT 8문항](https://insuham0315.github.io/BigData_CBT/#/cbt/late-notion-4)은 빅데이터 분석과 머신러닝 37쪽을 바탕으로 작성했습니다. 원본 PDF는 공개하지 않습니다.
 

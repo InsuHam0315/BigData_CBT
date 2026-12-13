@@ -31,8 +31,8 @@ export function CourseHome(){
         <h1>중간부터 기말까지<br/><em>전 범위 학습</em></h1>
         <p>강의와 필기를 읽고, 전 범위 4지선다 문제로 이해한 내용을 확인하세요.</p>
         <div className="actions">
-          <Link className="button primary" to="/cbt/all-practice">전 범위 CBT <ArrowRight size={16}/></Link>
-          <Link className="button" to="/mock/all-mock"><Timer size={16}/>전 범위 모의고사</Link>
+          <Link className="button primary" to="/cbt">전 범위 CBT 1~5회 <ArrowRight size={16}/></Link>
+          <Link className="button" to="/mock"><Timer size={16}/>전 범위 모의고사 1~5회</Link>
           <Link className="button" to={finalsPrepPath}>기말고사 학습실</Link>
         </div>
       </div>
@@ -69,12 +69,12 @@ export function CourseHome(){
 }
 
 export function CourseGuide(){
-  const paper = comprehensiveBlueprints[1];
+  const paper = comprehensiveBlueprints.find(b => b.mode === "exam")!;
   return <>
     <Heading eyebrow="기말고사 대비" title="시험 범위·학습 안내" description="중간고사 범위를 포함한 전체 수업 자료를 함께 공부합니다."/>
     <section className="panel final-note">
       <h2>전 범위 종합 문제</h2>
-      <p>장별 강의와 보충 강의, 필기본, 웹 교안, 노션 자료의 {allTopics.length}개 주제를 모두 포함합니다. CBT와 모의고사는 서로 다른 4지선다 {paper.defaultCount}문항씩입니다. CBT는 시간 제한이 없고 모의고사는 {paper.defaultMinutes}분입니다.</p>
+      <p>장별 강의와 보충 강의, 필기본, 웹 교안, 노션 자료의 {allTopics.length}개 주제를 모두 포함합니다. CBT와 모의고사는 각각 5회이며, 매회 4지선다 {paper.defaultCount}문항입니다. 전체 10회에 같은 문항을 두 번 넣지 않았습니다. CBT는 시간 제한이 없고 모의고사는 {paper.defaultMinutes}분입니다.</p>
       <p>문항은 학습용 예상문제입니다. 문항별로 해설을 확인하고 전체 제출 후 오답노트에서 연결 강의로 돌아갈 수 있습니다.</p>
       <div className="actions"><Link className="button primary" to="/cbt">CBT 전체</Link><Link className="button" to="/mock">모의고사 전체</Link></div>
       <h2>자료별 복습</h2>

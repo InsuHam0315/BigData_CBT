@@ -34,7 +34,7 @@ import {SourceFigure} from '../components/SourceFigure';
 import {TeacherBadge} from '../components/ChapterSummary';
 import {QuestionExhibit} from '../components/QuestionExhibit';
 import {isFinalsPrepQuestion} from '../content/finals-prep';
-const isCompactQuestion=(id:string)=>isFinalQuestion(id)||isCourseQuestion(id)||isLateNotionQuestion(id)||isFinalsPrepQuestion(id);
+export const isCompactQuestion=(id:string)=>id.startsWith("X-")||isFinalQuestion(id)||isCourseQuestion(id)||isLateNotionQuestion(id)||isFinalsPrepQuestion(id);
 export function answerText(q: Question, value: string | undefined) {
   return !value?.trim()
     ? "미응답"
@@ -64,7 +64,7 @@ export function Explanation({ q, answer, result }: { q: Question; answer?: strin
           <li key={i}>{s}</li>
         ))}
       </ol>}
-      {q.choices && !isFinalQuestion(q.id) && !isLateNotionQuestion(q.id) && !isFinalsPrepQuestion(q.id) && (
+      {q.choices && q.choices.every(c => c.reason) && !isFinalQuestion(q.id) && !isLateNotionQuestion(q.id) && !isFinalsPrepQuestion(q.id) && (
         <details>
           <summary>선지별 이유</summary>
           <ul>

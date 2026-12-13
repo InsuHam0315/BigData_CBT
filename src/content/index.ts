@@ -1,3 +1,5 @@
+import papers from "./comprehensive-rounds.json";
+import { makeComprehensiveQuestions } from "./comprehensive-items";
 import sourceData from "./sources.json";
 import topicData from "./topics.json";
 import lessonData from "./lessons.json";
@@ -27,28 +29,28 @@ export const questions = questionData as Question[];
 export const blueprints = blueprintData as ExamBlueprint[];
 export const allLessons = [...courseLessons,...finalLessons, ...lateNotionLessons, ...finalsPrepLessons, ...lessons];
 export const allCases = [...courseCases,...finalCases, ...lateNotionCases, ...finalsPrepCases, ...cases];
-export const allQuestions = [...courseQuestions,...finalQuestions, ...lateNotionQuestions, ...finalsPrepQuestions, ...questions];
+export const comprehensiveQuestions = makeComprehensiveQuestions(allLessons);
+export const allQuestions = [...courseQuestions,...finalQuestions, ...lateNotionQuestions, ...finalsPrepQuestions, ...questions, ...comprehensiveQuestions];
 // Archived IDs stay available to saved drafts, results, bookmarks and backups.
 // New chapter/case practice uses allQuestions and never reintroduces old items.
 export const reviewQuestions = [...allQuestions, ...archivedFinalQuestions, ...archivedCourseQuestions];
 export const allTopics = [...courseTopics,...finalTopics, ...lateNotionTopics, ...finalsPrepTopics, ...topics];
-// Each paper samples every topic. Keep the two sets disjoint and stable on reload.
-export const comprehensiveBlueprints: ExamBlueprint[] = ["all-practice", "all-mock"].map((id, index) => {
-  const selected = allTopics.flatMap(topic => {
-    const pool = allQuestions.filter(q => q.topic === topic.id && q.kind === "choice" && q.choices?.length === 4);
-    const count = /^(?:[PFW]\d|N9)$/.test(topic.id) ? 2 : 1;
-    const start = index * Math.floor(pool.length / 2);
-    return Array.from({length: count}, (_, n) => pool[start + n * Math.floor(pool.length / 4)]);
-  });
+export const questionMap = Object.fromEntries(reviewQuestions.map((q) => [q.id, q]));
+
+// Pin the question IDs so adding source material cannot change an existing paper.
+type ComprehensiveRound = ExamBlueprint & { mode: "practice" | "exam"; number: number };
+export const comprehensiveBlueprints: ComprehensiveRound[] = Object.entries(papers).map(([id, questionIds]) => {
+  const practice = id.startsWith("all-practice");
+  const number = Number(id.split("-")[2] ?? 1);
   return {
-    id, title: index ? "전 범위 종합 모의고사" : "전 범위 종합 CBT",
-    description: "중간고사 범위를 포함해 장별 강의, 필기본, 웹 교안, 노션 자료를 모두 다룹니다.",
-    caseIds: [...new Set(selected.map(q => q.caseId))],
-    questionIds: selected.map(q => q.id), defaultCount: selected.length, defaultMinutes: 60,
+    id, number, mode: practice ? "practice" : "exam",
+    title: `전 범위 종합 ${practice ? "CBT" : "모의고사"} ${number}회차`,
+    description: `중간고사부터 기말고사까지 장별 강의, 필기본, 웹 교안, 노션 자료의 ${allTopics.length}개 주제를 모두 다룹니다.`,
+    caseIds: [...new Set(questionIds.map(id => questionMap[id].caseId))],
+    questionIds, defaultCount: questionIds.length, defaultMinutes: 60,
   };
 });
 export const allBlueprints = [...comprehensiveBlueprints,...courseBlueprints,...finalBlueprints, ...lateNotionBlueprints, ...finalsPrepBlueprints, ...blueprints];
 export const lessonMap = Object.fromEntries(allLessons.map((l) => [l.id, l]));
 export const caseMap = Object.fromEntries(allCases.map((c) => [c.id, c]));
-export const questionMap = Object.fromEntries(reviewQuestions.map((q) => [q.id, q]));
 export const sourceMap = Object.fromEntries([...sources,...finalSources,...courseSources,...lateNotionSources,...finalsPrepSources].map((s) => [s.id, s]));

@@ -1,6 +1,6 @@
 import {Link, Navigate, useLocation, useParams} from 'react-router-dom';
 import {assessmentEntryPath, roundSection, type AssessmentSection} from '../assessment';
-import {blueprints} from '../content';
+import {blueprints, comprehensiveBlueprints} from '../content';
 import {FinalStart} from './FinalStudy';
 import {CourseStart} from './CourseStudy';
 import {QuizStart} from './QuizStart';
@@ -19,9 +19,20 @@ function Catalog({section}: {section: "cbt" | "mock"}) {
     <Heading eyebrow="기말고사 대비" title={practice ? "CBT" : "모의고사"}
       description={practice ? "시간 제한 없이 풀고 문제마다 정답과 해설을 확인하세요." : "제한 시간 안에 풀고 제출하면 점수와 오답이 기록됩니다."}/>
     {profile.draft && <div className="notice">{profile.draft.title} 풀이 중 · <Link to="/quiz">이어서 풀기 →</Link></div>}
-    <section className="panel handouts-announcement">
-      <div><h2>{whole.label}</h2><p>{whole.description}</p></div>
-      <Link className="button primary" to={whole.to}>4지선다 {whole.defaultCount}문항 · {practice ? "연습" : whole.defaultMinutes + "분"}</Link>
+    <section className="panel catalog-section whole-catalog">
+      <h2>전 범위 종합 {practice ? "CBT" : "모의고사"} · {whole.length}회</h2>
+      <p>{whole[0].description} CBT와 모의고사 10회에 같은 문항은 없습니다.</p>
+      <div className="whole-links">{whole.map(round => {
+        const last = profile.attempts.filter(a => a.title === round.title ||
+          (round.number === 1 && a.title === round.title.replace(" 1회차", "")))
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+        return <Link className="button" to={round.to} key={round.id}>
+          <strong>{round.number}회차</strong>
+          <span>4지선다 {round.defaultCount}문항</span>
+          <small>{practice ? "시간 제한 없음" : round.defaultMinutes + "분"}</small>
+          <small>{last ? `최근 ${last.score}점` : "미응시"}</small>
+        </Link>;
+      })}</div>
     </section>
     {groups.map(group => <section key={group.title} className="panel catalog-section">
       <div className="section-title"><h2>{group.title}</h2>
@@ -43,7 +54,7 @@ export function AssessmentEntry({section}: {section: Exclude<AssessmentSection, 
   const target = assessmentEntryPath(section, roundId, search);
   if (pathname !== target || new URLSearchParams(search).has('scope')) return <Navigate replace to={target}/>;
   if (!roundId) return <Catalog section={section}/>;
-  if (roundId === "all-mock" || roundId === "all-practice") return <FinalsPrep/>;
+  if (comprehensiveBlueprints.some(b => b.id === roundId)) return <FinalsPrep/>;
   if (/^late-notion(?:-[1-4])?$/.test(roundId)) return <LateNotionStudy/>;
   if (roundSection(roundId)) return section === 'cbt' ? <FinalStart/> : <CourseStart/>;
   if (blueprints.some(round => round.id === roundId)) return <QuizStart mock={section === 'mock'}/>;

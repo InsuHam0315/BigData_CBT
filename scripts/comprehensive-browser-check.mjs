@@ -24,13 +24,24 @@ try {
     assert.equal(await page.locator('.progress-row').count(),48);
     await page.locator('.progress-row').filter({hasText:'머신러닝'}).filter({hasText:'읽기 완료'}).getByRole("link").click();
     await main.getByRole('link',{name:"첨부자료 CBT 8문항"}).click();
-    for (const [url,count] of [["cbt/late-notion-4",8],["cbt/all-practice",40],["mock/all-mock",40]]) {
+    const papers = Array.from({length:5}, (_, i) => {
+      const suffix = i ? "-" + (i+1) : "";
+      return [["cbt/all-practice"+suffix,40],["mock/all-mock"+suffix,40]];
+    }).flat();
+    for (const [url,count] of [["cbt/late-notion-4",8],...papers]) {
       const exam = url.startsWith("mock");
       if (count === 40) {
         await page.goto(base+"#/"+url.split("/")[0]);
+        await main.locator(".whole-links").waitFor();
+        assert.equal(await main.locator(".whole-links a").count(),5);
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
         await main.locator('a[href="#/'+url+'"]').click();
       }
       await page.waitForURL('**/#/'+url);
+      if (count === 40) {
+        await main.getByRole("heading", {name: exam ? /40문항 · 60분/ : /40문항 · 시간 제한 없음/}).waitFor();
+        assert.equal(await main.locator('nav a[aria-current="page"]').getAttribute("href"),"#/"+url);
+      }
       await main.getByRole('button',{name:exam?"모의고사 시작":"연습 시작",exact:true}).click();
       await page.locator(".question-heading").waitFor();
       assert.equal(await page.locator(".palette button").count(),count);
@@ -55,6 +66,10 @@ try {
       await again.waitFor();
       assert.equal(await again.getAttribute("href"),"#/"+url);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
+      if (count===40) {
+        await page.goto(base+"#/"+url.split("/")[0]);
+        await main.locator('a[href="#/'+url+'"]').getByText(/최근 [0-9]+점/).waitFor();
+      }
       console.log(width,url,"grading, reload, retake OK");
     }
     await page.goto(base+'#/wrong');

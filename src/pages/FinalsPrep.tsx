@@ -19,7 +19,7 @@ export function FinalsPrep() {
   const navigate = useNavigate();
   const { profile, session, run } = useStudy();
   const whole = comprehensiveBlueprints.find(item => item.id === roundId);
-  const round = whole ? { ...whole, unitCount: 0, mode: whole.id === "all-mock" ? "exam" as const : "practice" as const } : finalsPrepRounds.find(item => item.id === roundId);
+  const round = whole ? { ...whole, unitCount: 0 } : finalsPrepRounds.find(item => item.id === roundId);
   const blueprint = whole ?? finalsPrepBlueprints.find(item => item.id === roundId);
   const [shuffleQuestions, setShuffleQuestions] = useState(false);
   const [shuffleChoices, setShuffleChoices] = useState(profile.settings.shuffle);
@@ -64,6 +64,13 @@ export function FinalsPrep() {
         )}
       </div>
     </section>
+    {whole && <nav className="actions" aria-label="전 범위 회차 선택">
+      {comprehensiveBlueprints.filter(b => b.mode === whole.mode).map(b =>
+        <Link key={b.id} to={`/${b.mode === "exam" ? "mock" : "cbt"}/${b.id}`}
+          aria-current={b.id === whole.id ? "page" : undefined}
+          className={b.id === whole.id ? "button primary" : "button"}>{b.number}회차</Link>
+      )}
+    </nav>}
   </>;
 
   if (roundId) return <section className="panel empty">
@@ -86,8 +93,8 @@ export function FinalsPrep() {
         <Link className="button" to="/reading">자료 해석 사례</Link>
       </div>
       <div className="actions">
-        <Link className="button primary" to="/cbt/all-practice">전 범위 종합 CBT</Link>
-        <Link className="button" to="/mock/all-mock">전 범위 종합 모의고사</Link>
+        <Link className="button primary" to="/cbt">전 범위 종합 CBT 1~5회</Link>
+        <Link className="button" to="/mock">전 범위 종합 모의고사 1~5회</Link>
       </div>
     </section>
     <h2>3~6주차 웹 교안</h2>

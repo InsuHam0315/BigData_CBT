@@ -2738,6 +2738,16 @@ details summary:hover {
 @media(max-width:1100px) { .handout-layout { grid-template-columns:1fr; } .handout-toc { position:static; max-height:none; grid-row:1; } .handout-toc button { width:auto; display:inline-flex; margin:4px; } }
 @media(max-width:760px) { .handout-grid { grid-template-columns:1fr; } .handouts-announcement { align-items:flex-start; flex-direction:column; } .handout-card, .handout-main .panel, .handout-toc { padding:20px; } .handout-preview .section-title { align-items:flex-start; flex-direction:column; gap:12px; } .handout-actions a, .handout-actions .button { width:100%; } }
 
+.catalog-section + .catalog-section { margin-top: 18px; }
+.whole-links { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.whole-links .button { flex-direction: column; gap: 3px; padding: 16px 6px; font-size: .88rem; }
+.whole-links strong { color: var(--accent); font-size: 1.16rem; }
+.whole-links small { color: var(--muted); font-weight: 500; }
+.whole-links small:last-child { margin-top: 6px; padding: 2px 10px; background: var(--accent-dim); border-radius: 10px; color: var(--accent); }
+@media (max-width: 800px) {
+  .whole-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .whole-links .button:last-child { grid-column: 1 / -1; }
+}
 .catalog-links { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,245px),1fr)); gap: 10px; }
 .catalog-links .button { justify-content: space-between; text-align: left; overflow-wrap: anywhere; }
 .catalog-links small { flex: none; color: var(--muted); }

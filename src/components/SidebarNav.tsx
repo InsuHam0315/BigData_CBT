@@ -33,7 +33,7 @@ export function SidebarNav() {
   const assessment = (section: "cbt" | "mock") => {
     const {whole, groups} = assessmentCatalog(section);
     return [
-      {label: "전체 회차 보기", to: "/" + section}, whole,
+      {label: "전체 회차 보기", to: "/" + section}, ...whole,
       ...(section === "cbt" ? [{label: "노션 CBT 전체", to: "/cbt/late-notion"}] : []),
       ...groups.flatMap(group => group.items),
     ];
